@@ -1,53 +1,59 @@
 @extends('layouts.app')
-@section('title', 'الأسئلة الشائعة')
+
+@section('title', 'الأسئلة الشائعة — '.config('shagalni.name'))
 
 @section('content')
-<x-page-header icon="circle-help" title="الأسئلة الشائعة" subtitle="إجابات سريعة على أكتر الأسئلة اللي بتوصلنا." />
-
-<div class="mx-auto max-w-3xl space-y-12 px-4 py-14">
-    @foreach ([
-        'عامة' => [
-            ['التسجيل بيكلّف؟', 'لأ، إنشاء الحساب مجاني للعميل وللمستقل.'],
-            ['الفرق بين حساب العميل وحساب المستقل؟', 'العميل بينشر مشاريع ويستقبل عروض ويقبل واحد منها. المستقل بيتصفح المشاريع ويقدم عروض. نوع الحساب بتختاره وقت التسجيل.'],
-            ['هل ينفع أبقى عميل ومستقل بنفس الإيميل؟', 'كل حساب له نوع واحد. لو عايز النوعين استخدم إيميلين مختلفين.'],
-        ],
-        'للعملاء' => [
-            ['ليه مشروعي مش ظاهر للمستقلين؟', 'كل مشروع بيتراجع من الإدارة الأول. هتلاقي حالته «بانتظار موافقة الإدارة» لحد ما يتوافق عليه.'],
-            ['اترفض مشروعي، أعمل إيه؟', 'افتح المشروع هتلاقي سبب الرفض. عدّل المشروع وأعد إرساله، وهيرجع للمراجعة.'],
-            ['أقدر أعدّل المشروع بعد النشر؟', 'لأ، التعديل متاح قبل النشر أو بعد الرفض بس، علشان العروض اللي وصلت تفضل مبنية على نفس التفاصيل.'],
-            ['حصل إيه لما أقبل عرض؟', 'المشروع بيتحول لـ«قيد التنفيذ»، وباقي العروض بتترفض تلقائيًا.'],
-        ],
-        'للمستقلين' => [
-            ['أقدم كام عرض على المشروع؟', 'عرض واحد لكل مشروع. تقدر تسحبه قبل ما العميل يرد، وتقدم عرض جديد بعدها.'],
-            ['أعرف إزاي إن عرضي اتقبل؟', 'هتلاقي حالة العرض «مقبول» في صفحة «عروضي»، والمشروع بيظهر في «شغلي الحالي» في لوحة التحكم.'],
-        ],
-        'الدفع والأمان' => [
-            ['المنصة بتتعامل مع الدفع؟', 'حاليًا لأ. الاتفاق على طريقة الدفع بيتم بين العميل والمستقل مباشرة. راجع الشروط والأحكام.'],
-            ['بياناتي في أمان؟', 'كلمات المرور بتتخزن مشفّرة، وبنستخدم ملفات تعريف ارتباط ضرورية بس. التفاصيل في سياسة الخصوصية.'],
-        ],
-    ] as $group => $items)
-        <section>
-            <h2 class="font-display text-2xl font-bold">{{ $group }}</h2>
-            <div class="mt-5 space-y-3">
-                @foreach ($items as [$q, $a])
-                    <details class="panel group">
-                        <summary class="flex cursor-pointer items-center justify-between gap-4 p-5 font-semibold transition hover:text-lapis-700">
-                            {{ $q }}
-                            <x-icon name="chevron-down" class="size-5 shrink-0 text-ink-500 transition duration-200 group-open:rotate-180" />
-                        </summary>
-                        <p class="border-t border-ink-100 px-5 py-4 leading-8 text-ink-700">{{ $a }}</p>
-                    </details>
-                @endforeach
-            </div>
-        </section>
-    @endforeach
-
-    <div class="panel flex flex-wrap items-center justify-between gap-4 p-6">
-        <div>
-            <p class="font-bold">ملقيتش إجابتك؟</p>
-            <p class="text-sm text-ink-500">ابعتلنا ونرد عليك.</p>
+    @php
+        $groups = [
+            [
+                'name' => 'عام والحساب',
+                'items' => [
+                    ['q' => 'هل يمكنني العمل كعميل ومستقل بنفس الحساب؟', 'a' => 'نعم، حساب واحد يتيح لك التبديل بين دور العميل ودور المستقل من الإعدادات في أي وقت مع الاحتفاظ بجميع مشاريعك وعروضك ورصيدك.'],
+                    ['q' => 'هل يوجد معرض أعمال أو خدمات جاهزة؟', 'a' => 'لا، منصة شغلني مخصصة بالكامل لنظام المشاريع والعروض والصفقات فقط لضمان التركيز والجودة.'],
+                ],
+            ],
+            [
+                'name' => 'الدفع والضمان المالي',
+                'items' => [
+                    ['q' => 'هل تقوم المنصة بحفظ بيانات البطاقة البنكية؟', 'a' => 'لا إطلاقًا. يتم الدفع عبر صفحات Paymob أو PayPal المستضافة والآمنة فقط، ولا تمر بيانات بطاقتك بخوادمنا مطلقًا.'],
+                    ['q' => 'متى يُقبل عرض المستقل فعليًا؟', 'a' => 'لا يُقبل أي عرض إلا بعد إتمام الدفع وتأكيده من الخادم عبر توقيع البوابة الرسمي (Webhook/Capture).'],
+                    ['q' => 'ماذا يحدث إذا تم إلغاء الصفقة؟', 'a' => 'عند طلب أحد الطرفين الإلغاء وموافقة الطرف الآخر، تُغلق الصفقة ويعود كامل المبلغ المدفوع إلى رصيد العميل داخل محفظة المنصة فورًا.'],
+                ],
+            ],
+            [
+                'name' => 'الأرباح والسحب',
+                'items' => [
+                    ['q' => 'ما هي نسبة خدمة المنصة؟', 'a' => 'النسبة الحالية هي '.$commissionPercent.'% فقط تُخصم من صافي الصفقة عند الاكتمال، وتُعرض بوضوح قبل إرسال العرض.'],
+                    ['q' => 'متى تصبح الأرباح قابلة للسحب؟', 'a' => 'بعد تأكيد العميل استلام العمل تدخل الأرباح الرصيد المعلّق، ثم تتحوّل تلقائيًا إلى قابل للسحب بعد '.$holdDays.' يوم عمل (دون احتساب الجمعة والسبت).'],
+                    ['q' => 'لماذا قد يُعلّق السحب مؤقتًا؟', 'a' => 'لحمايتك، يُمنع السحب لمدة 72 ساعة بعد تغيير كلمة المرور أو البريد الإلكتروني أو بيانات حساب الاستلام، ويُطلب توثيق الهوية قبل أول سحب.'],
+                ],
+            ],
+        ];
+    @endphp
+    <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8 space-y-8" x-data="{ query: '' }">
+        <div class="text-center space-y-3">
+            <h1 class="text-3xl font-bold">الأسئلة الشائعة</h1>
+            <p class="text-sm text-[var(--shg-muted)]">ابحث فورًا عن إجابة سؤالك حول الدفع، الضمان، العروض، والسحب.</p>
+            <input type="search" x-model="query" placeholder="ابحث في الأسئلة... مثال: سحب، Paymob، إلغاء" class="shg-input max-w-md mx-auto">
         </div>
-        <a href="{{ route('contact') }}" class="btn btn-primary"><x-icon name="mail" class="size-4" /> اتصل بنا</a>
-    </div>
-</div>
+
+        <div class="space-y-8">
+            @foreach ($groups as $group)
+                <div class="space-y-3">
+                    <h2 class="text-lg font-bold" style="color: var(--shg-primary);">{{ $group['name'] }}</h2>
+                    @foreach ($group['items'] as $item)
+                        <div x-show="!query || @js($item['q'].' '.$item['a']).includes(query.trim())" x-data="{ open: false }" class="shg-card overflow-hidden">
+                            <button type="button" @click="open = !open" class="w-full px-5 py-4 text-right font-semibold text-sm flex items-center justify-between gap-3 cursor-pointer">
+                                <span>{{ $item['q'] }}</span>
+                                <span x-text="open ? '−' : '+'" class="text-emerald-300 text-lg"></span>
+                            </button>
+                            <div x-show="open" x-cloak class="border-t border-[var(--shg-border)] px-5 py-4 text-sm text-[var(--shg-muted)] leading-relaxed">
+                                {{ $item['a'] }}
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    </section>
 @endsection

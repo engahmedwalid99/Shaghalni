@@ -1,9 +1,128 @@
 @import 'tailwindcss';
+@import '@fontsource/cairo/400.css';
+@import '@fontsource/cairo/500.css';
+@import '@fontsource/cairo/600.css';
+@import '@fontsource/cairo/700.css';
+@import '@fontsource/cairo/800.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Cairo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --color-brand: var(--shg-primary);
+    --color-brand-hover: var(--shg-primary-hover);
+    --color-bg-base: var(--shg-bg);
+    --color-surface: var(--shg-surface);
+    --color-surface-elevated: var(--shg-surface-elevated);
+    --color-line: var(--shg-border);
+    --color-ink: var(--shg-text);
+    --color-muted: var(--shg-muted);
+}
+
+:root {
+    color-scheme: dark;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+html,
+body {
+    background-color: var(--shg-bg);
+    color: var(--shg-text);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+}
+
+* {
+    min-width: 0;
+}
+
+.wrap-anywhere {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.shg-btn-primary {
+    background-color: var(--shg-primary);
+    color: #04130d;
+    font-weight: 600;
+    transition: background-color 150ms ease, transform 120ms ease;
+}
+
+.shg-btn-primary:hover {
+    background-color: var(--shg-primary-hover);
+}
+
+.shg-btn-primary:focus-visible,
+.shg-btn-ghost:focus-visible,
+.shg-input:focus-visible {
+    outline: 2px solid var(--shg-primary);
+    outline-offset: 2px;
+}
+
+.shg-btn-ghost {
+    border: 1px solid var(--shg-border);
+    background-color: var(--shg-surface);
+    color: var(--shg-text);
+    transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.shg-btn-ghost:hover {
+    border-color: var(--shg-primary);
+    background-color: var(--shg-surface-elevated);
+}
+
+.shg-card {
+    background-color: var(--shg-surface);
+    border: 1px solid var(--shg-border);
+    border-radius: 1rem;
+}
+
+.shg-input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--shg-border);
+    background-color: var(--shg-bg);
+    color: var(--shg-text);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.95rem;
+}
+
+.shg-input::placeholder {
+    color: var(--shg-muted);
+    opacity: 0.75;
+}
+
+.shg-badge-emerald {
+    background-color: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.shg-badge-amber {
+    background-color: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.shg-badge-sky {
+    background-color: rgba(14, 165, 233, 0.14);
+    color: #7dd3fc;
+    border: 1px solid rgba(14, 165, 233, 0.3);
+}
+
+.shg-badge-rose {
+    background-color: rgba(244, 63, 94, 0.14);
+    color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.3);
+}
+
+.shg-badge-zinc {
+    background-color: rgba(148, 163, 184, 0.12);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.25);
 }

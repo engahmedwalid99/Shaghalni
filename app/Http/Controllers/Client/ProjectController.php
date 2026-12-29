@@ -2,95 +2,124 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Actions\Projects\SaveProjectAction;
+use App\Enums\ExperienceLevel;
+use App\Enums\ProjectStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProjectRequest;
-use App\Models\Category;
 use App\Models\Project;
+use App\Models\Skill;
+use App\Services\AuditLogger;
+use App\Services\CacheInvalidator;
+use App\Services\SettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
+        $status = trim((string) $request->query('status', ''));
+
         $projects = $request->user()->projects()
-            ->with('category')->withCount('proposals')
-            ->latest()->paginate(10);
+            ->select(['id', 'client_id', 'title', 'status', 'budget_min_cents', 'budget_max_cents', 'proposals_count', 'created_at', 'rejection_reason'])
+            ->with('deal.conversation:id,deal_id')
+            ->when($status !== '' && ProjectStatus::tryFrom($status) !== null, fn ($q) => $q->where('status', $status))
+            ->latest('id')
+            ->cursorPaginate(15)
+            ->withQueryString();
 
-        return view('client.projects.index', compact('projects'));
+        return view('client.projects.index', compact('projects', 'status'));
     }
 
-    public function create()
+    public function create(): View
     {
-        return view('client.projects.create', [
-            'project' => new Project,
-            'categories' => Category::orderBy('name')->get(),
-        ]);
+        Gate::authorize('create', Project::class);
+
+        $skills = Skill::query()->where('is_active', true)->orderBy('group')->orderBy('name')->get();
+        $levels = ExperienceLevel::cases();
+
+        return view('client.projects.create', compact('skills', 'levels'));
     }
 
-    public function store(ProjectRequest $request): RedirectResponse
+    public function store(ProjectRequest $request, SaveProjectAction $action): RedirectResponse
     {
-        $project = $request->user()->projects()->create($request->validated()); // status = pending
+        Gate::authorize('create', Project::class);
+
+        $project = $action->create($request->user(), $request->validated());
 
         return redirect()->route('client.projects.show', $project)
-            ->with('success', 'وصل مشروعك. هيتراجع من الإدارة وبعدها يتنشر للمستقلين.');
+            ->with('status', 'تم إرسال مشروعك للمراجعة، وسيصلك إشعار فور قبوله ونشره.');
     }
 
-    public function show(Project $project)
+    public function show(Request $request, Project $project, SettingsService $settings): View
     {
-        $this->own($project);
-        $project->load(['category', 'freelancer', 'proposals.freelancer']);
+        Gate::authorize('manageProposals', $project);
 
-        return view('client.projects.show', compact('project'));
-    }
+        $project->load([
+            'skills:id,name,slug',
+            'deal.conversation:id,deal_id',
+            'proposals' => fn ($q) => $q
+                ->with(['freelancer:id,name,title,avatar_path,is_verified,is_top_rated,rating_avg_x100,rating_count,completed_deals_count'])
+                ->latest('id'),
+        ]);
 
-    public function edit(Project $project)
-    {
-        $this->own($project);
-        abort_unless($project->isEditable(), 403, 'مينفعش تعدّل المشروع بعد نشره.');
-
-        return view('client.projects.edit', [
+        return view('client.projects.show', [
             'project' => $project,
-            'categories' => Category::orderBy('name')->get(),
+            'egpRatePiasters' => $settings->egpRatePiasters(),
+            'walletAvailableCents' => (int) ($request->user()->wallet?->available_cents ?? 0),
         ]);
     }
 
-    public function update(ProjectRequest $request, Project $project): RedirectResponse
+    public function edit(Project $project): View
     {
-        $this->own($project);
-        abort_unless($project->isEditable(), 403);
+        Gate::authorize('update', $project);
 
-        $project->update($request->validated());
-        // أي تعديل بعد الرفض = إعادة إرسال للمراجعة
-        $project->forceFill(['status' => Project::PENDING, 'rejection_reason' => null])->save();
+        $project->load('skills:id');
+        $skills = Skill::query()->where('is_active', true)->orderBy('group')->orderBy('name')->get();
+        $levels = ExperienceLevel::cases();
+
+        return view('client.projects.edit', compact('project', 'skills', 'levels'));
+    }
+
+    public function update(ProjectRequest $request, Project $project, SaveProjectAction $action): RedirectResponse
+    {
+        Gate::authorize('update', $project);
+
+        $action->update($project, $request->user(), $request->validated());
 
         return redirect()->route('client.projects.show', $project)
-            ->with('success', 'اتحفظ التعديل واتبعت للمراجعة.');
+            ->with('status', 'تم تحديث بيانات المشروع بنجاح.');
     }
 
-    public function destroy(Project $project): RedirectResponse
-    {
-        $this->own($project);
-        abort_if(in_array($project->status, [Project::IN_PROGRESS, Project::COMPLETED], true), 403);
+    public function toggleStatus(
+        Request $request,
+        Project $project,
+        AuditLogger $audit,
+        CacheInvalidator $cache,
+    ): RedirectResponse {
+        Gate::authorize('toggleStatus', $project);
 
-        $project->delete();
+        $target = (string) $request->input('status');
 
-        return redirect()->route('client.projects.index')->with('success', 'اتمسح المشروع.');
-    }
+        if (! in_array($target, [ProjectStatus::Open->value, ProjectStatus::Cancelled->value], true)) {
+            abort(422, 'حالة غير مسموحة.');
+        }
 
-    /** العميل يقفل المشروع بعد استلام الشغل */
-    public function complete(Project $project): RedirectResponse
-    {
-        $this->own($project);
-        abort_unless($project->status === Project::IN_PROGRESS, 403);
+        if ($target === ProjectStatus::Open->value && $project->status !== ProjectStatus::Cancelled) {
+            return back()->withErrors(['status' => 'يمكن إعادة فتح المشاريع الملغاة بعد مراجعة الإدارة أو إن كانت منشورة مسبقًا.']);
+        }
 
-        $project->forceFill(['status' => Project::COMPLETED, 'completed_at' => now()])->save();
+        $nextStatus = $target === ProjectStatus::Open->value && $project->published_at === null
+            ? ProjectStatus::PendingReview
+            : ProjectStatus::from($target);
 
-        return back()->with('success', 'اتقفل المشروع كمكتمل.');
-    }
+        $project->update(['status' => $nextStatus]);
+        $audit->log('project.status_toggled', $request->user(), $project, ['status' => $nextStatus->value]);
+        $cache->invalidateProjects();
 
-    private function own(Project $project): void
-    {
-        abort_unless($project->client_id === auth()->id(), 403);
+        return back()->with('status', 'تم تحديث حالة المشروع إلى: '.$nextStatus->label());
     }
 }

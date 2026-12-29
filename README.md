@@ -1,58 +1,79 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# شغلني (Shagalni) — اعمل بثقة
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+منصة عمل حر عربية (RTL) بنظام المشاريع والعروض والصفقات المضمونة ماليًا (Escrow)، مبنية كتطبيق Laravel 13 واحد سريع وآمن بواجهة Blade + Alpine.js + Tailwind CSS v4 (بدون SPA وبدون React/Vue).
 
-## About Laravel
+## المميزات الأساسية
+- نظام مشاريع صافٍ: نشر مشروع مجانًا ← مراجعة إدارة ← تقديم عروض مجانية مع حساب العمولة وصافي الربح ← قبول عرض بالدفع في الضمان.
+- بوابات الدفع: Paymob (Intention API + HMAC-SHA512) وPayPal (Orders v2 Capture) + الدفع من رصيد المحفظة + وضع محاكاة محلي آمن معطّل في الإنتاج.
+- سجل مالي غير قابل للتعديل (`ledger_entries`)، أرباح معلّقة تُحرَّر تلقائيًا بعد 14 يوم عمل (دون الجمعة والسبت)، سحب محمي بتوثيق الهوية وقفل 72 ساعة وحد يومي.
+- دردشة لحظية للصفقة (Reverb/Echo + Alpine.js + استدراك `after=<id>`) مع لوحة تسليم وإلغاء وتقييم وبلاغات ومرفقات خاصة.
+- رفع مباشر لصور توثيق الهوية والمرفقات عبر presigned URLs مع إزالة EXIF وفحص magic bytes وروابط عرض موقّتة.
+- مصادقة كاملة: تسجيل، دخول مع قفل مؤقت، Google OAuth، رمز تحقق OTP من 6 أرقام، إعادة تعيين كلمة المرور برابط موقّع، إدارة الأجهزة والجلسات، وتبديل الدور عميل/مستقل.
+- لوحة إدارة متكاملة بأقسام صلاحيات مستقلة.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## المتطلبات والتشغيل المحلي (Windows / Linux)
+- PHP 8.3+ (ويوصى بـ PHP 8.4 في الإنتاج) مع إضافات `pdo_mysql`/`pdo_sqlite`, `mbstring`, `openssl`, `curl`, `fileinfo`, `zip`, `bcmath`.
+- Composer 2.x، Node.js 20+، وnpm.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+npm install
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+> **ملاحظة لنظام Windows محليًا:** اجعل `CACHE_STORE=database` و`SESSION_DRIVER=database` و`QUEUE_CONNECTION=database` و`FILESYSTEM_DISK=local` في `.env`.
 
-## Contributing
+### تشغيل الهجرات والبيانات التجريبية
+على قاعدة بيانات جديدة ونظيفة (أو بعد أخذ نسخة احتياطية وتفريغ الجداول القديمة إن وُجدت):
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan migrate --seed
+```
 
-## Code of Conduct
+حسابات تجريبية (للتطوير فقط):
+- المشرف: `admin@shagalni.local` / `ShagalniAdmin2026!`
+- العميل: `client@shagalni.local` / `ClientPass2026!` (محفظة مشحونة تجريبيًا `$1,500`)
+- المستقل: `omar@shagalni.local` / `FreelancerPass2026!`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### تشغيل التطبيق محليًا
+```bash
+php artisan serve
+php artisan queue:work --queue=payments,broadcasts,emails,media,notifications,default
+php artisan schedule:work
+```
 
-## Security Vulnerabilities
+### الاختبارات وجودة الكود
+```bash
+vendor/bin/pest --compact
+vendor/bin/pint --dirty --format agent
+vendor/bin/phpstan analyse --memory-limit=512M
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## النشر على Railway (الإنتاج)
+راجع `SETUP_CHECKLIST.md` لقائمة المتغيرات المطلوبة للخدمات الخارجية.
 
-## License
+1. أنشئ مشروع Railway وأضف خدمات: **MySQL 8** و**Redis**.
+2. اضبط متغيرات البيئة:
+   - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<domain>`
+   - `CACHE_STORE=redis`, `SESSION_DRIVER=redis`, `QUEUE_CONNECTION=redis`, `SESSION_SECURE_COOKIE=true`
+   - `SHAGALNI_ALLOW_PAYMENT_SIMULATION=false`
+   - `BROADCAST_CONNECTION=reverb` ومفاتيح Reverb
+   - `FILESYSTEM_DISK=s3`, `MEDIA_PRIVATE_DISK=s3` ومفاتيح Cloudflare R2
+   - مفاتيح Paymob وPayPal وGoogle OAuth والبريد الإلكتروني.
+3. الخدمات الموصى بفصلها داخل Railway:
+   - **Web**: تثبيت وتشغيل Laravel Octane (FrankenPHP أو Swoole) بعد تفعيل الامتدادات.
+   - **Worker**: `php artisan horizon` (أو `php artisan queue:work redis --queue=payments,broadcasts,emails,media,notifications,default --sleep=1 --tries=3`).
+   - **Scheduler**: `php artisan schedule:work`.
+   - **Reverb**: `php artisan reverb:start --host=0.0.0.0 --port=8080`.
+4. أوامر النشر:
+```bash
+php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## تخصيص الهوية والألوان
+من ملف واحد فقط: `config/shagalni.php` (أو عبر متغيرات `SHAGALNI_*` في `.env`) لتغيير الاسم، الشعار النصي، اللون الأساسي، الألوان الداكنة، العمولة، وسعر الصرف.

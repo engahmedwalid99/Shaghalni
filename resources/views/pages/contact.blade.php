@@ -1,60 +1,46 @@
 @extends('layouts.app')
-@section('title', 'اتصل بنا')
+
+@section('title', 'تواصل معنا — '.config('shagalni.name'))
 
 @section('content')
-<x-page-header icon="mail" title="اتصل بنا" subtitle="عندك سؤال أو مشكلة أو اقتراح؟ ابعتلنا وهنرد عليك." />
+    <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-2 items-stretch">
+            <div class="shg-card p-7 sm:p-9 space-y-6">
+                <div class="space-y-1.5">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300"><x-icon name="message" class="h-3.5 w-3.5" />الدعم الفني</span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold">تواصل مع فريق {{ config('shagalni.name') }}</h1>
+                    <p class="text-sm text-[var(--shg-muted)]">أرسل استفسارك أو ملاحظتك وسيرد عليك فريق الدعم على بريدك الإلكتروني.</p>
+                </div>
 
-<div class="mx-auto grid max-w-6xl gap-8 px-4 py-14 lg:grid-cols-[1fr_1.4fr]">
-    <aside class="space-y-4">
-        <div class="panel p-5">
-            <span class="flex size-11 items-center justify-center rounded-xl bg-lapis-50 text-lapis-600"><x-icon name="mail" class="size-5" /></span>
-            <p class="mt-3 text-xs text-ink-500">البريد الإلكتروني</p>
-            <a href="mailto:{{ config('mail.from.address') }}" class="font-bold hover:text-lapis-700">{{ config('mail.from.address') }}</a>
-        </div>
-        <div class="panel p-5">
-            <span class="flex size-11 items-center justify-center rounded-xl bg-lapis-50 text-lapis-600"><x-icon name="clock" class="size-5" /></span>
-            <p class="mt-3 text-xs text-ink-500">وقت الرد</p>
-            <p class="font-bold">خلال يوم إلى يومين عمل</p>
-        </div>
-        <div class="panel p-5">
-            <span class="flex size-11 items-center justify-center rounded-xl bg-lapis-50 text-lapis-600"><x-icon name="circle-help" class="size-5" /></span>
-            <p class="mt-3 font-bold">قبل ما تبعت</p>
-            <p class="mt-1 text-sm leading-7 text-ink-500">ممكن إجابتك تكون في <a href="{{ route('faq') }}" class="font-semibold text-lapis-700 hover:underline">الأسئلة الشائعة</a>.</p>
-        </div>
-    </aside>
-
-    <form method="POST" action="{{ route('contact.store') }}" class="panel space-y-5 p-6 md:p-8">
-        @csrf
-        <div class="grid gap-5 sm:grid-cols-2">
-            <div>
-                <label for="name" class="label">الاسم</label>
-                <input id="name" name="name" value="{{ old('name', auth()->user()?->name) }}" class="input" required autocomplete="name">
-                @error('name') <p class="err">{{ $message }}</p> @enderror
+                <form method="POST" action="{{ route('contact.store') }}" class="space-y-4">
+                    @csrf
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="block text-sm mb-1">الاسم</label>
+                            <input type="text" name="name" value="{{ old('name', auth()->user()?->name) }}" required class="shg-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm mb-1">البريد الإلكتروني</label>
+                            <input type="email" name="email" value="{{ old('email', auth()->user()?->email) }}" required class="shg-input" dir="ltr">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-1">الموضوع</label>
+                        <input type="text" name="subject" value="{{ old('subject') }}" required class="shg-input">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-1">الرسالة</label>
+                        <textarea name="message" rows="5" required minlength="15" class="shg-input">{{ old('message') }}</textarea>
+                    </div>
+                    <button type="submit" class="w-full shg-btn-primary inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm cursor-pointer"><x-icon name="send" />إرسال الرسالة</button>
+                </form>
             </div>
-            <div>
-                <label for="email" class="label">الإيميل</label>
-                <input id="email" type="email" name="email" value="{{ old('email', auth()->user()?->email) }}" class="input" required autocomplete="email">
-                @error('email') <p class="err">{{ $message }}</p> @enderror
-            </div>
-        </div>
-        <div>
-            <label for="subject" class="label">الموضوع</label>
-            <input id="subject" name="subject" value="{{ old('subject') }}" class="input" required>
-            @error('subject') <p class="err">{{ $message }}</p> @enderror
-        </div>
-        <div>
-            <label for="message" class="label">الرسالة</label>
-            <textarea id="message" name="message" rows="6" class="input" required>{{ old('message') }}</textarea>
-            @error('message') <p class="err">{{ $message }}</p> @enderror
-        </div>
 
-        {{-- honeypot: مخفي عن المستخدمين الحقيقيين --}}
-        <div class="hidden" aria-hidden="true">
-            <input type="text" name="website" tabindex="-1" autocomplete="off">
+            <x-auth-illustration
+                type="contact"
+                title="نحن هنا لمساعدتك دائمًا"
+                subtitle="فريق دعم شغلني يتابع استفساراتك ومقترحاتك وبلاغات الصفقات بأسرع وقت ممكن."
+            />
         </div>
-        @error('website') <p class="err">{{ $message }}</p> @enderror
-
-        <button class="btn btn-primary btn-lg"><x-icon name="send" class="size-5" /> إرسال الرسالة</button>
-    </form>
-</div>
+    </section>
 @endsection

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Auth;
 
-use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -17,11 +16,24 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
-            // الأدمن مينفعش يتسجل من هنا أبدًا
-            'role' => ['required', Rule::in([User::ROLE_CLIENT, User::ROLE_FREELANCER])],
+            'name' => ['required', 'string', 'min:3', 'max:120'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')],
+            'role' => ['required', Rule::in(['client', 'freelancer'])],
+            'password' => ['required', 'confirmed', Password::defaults()],
+            'terms' => ['accepted'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'يرجى إدخال الاسم الكامل.',
+            'name.min' => 'يجب أن يتكون الاسم من 3 أحرف على الأقل.',
+            'email.required' => 'يرجى إدخال البريد الإلكتروني.',
+            'email.unique' => 'هذا البريد الإلكتروني مسجل مسبقًا.',
+            'role.in' => 'يرجى اختيار دور صحيح (عميل أو مستقل).',
+            'password.confirmed' => 'تأكيد كلمة المرور غير مطابق.',
+            'terms.accepted' => 'يجب الموافقة على الشروط والأحكام وسياسة الخصوصية.',
         ];
     }
 }

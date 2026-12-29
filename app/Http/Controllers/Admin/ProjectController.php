@@ -2,55 +2,54 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Projects\ReviewProjectAction;
+use App\Enums\ProjectStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $status = $request->query('status', Project::PENDING);
+        $status = (string) $request->query('status', ProjectStatus::PendingReview->value);
 
-        $projects = Project::with(['client', 'category'])
-            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
-            ->latest()->paginate(15)->withQueryString();
+        $projects = Project::query()
+            ->with(['client:id,name,email,is_verified', 'skills:id,name'])
+            ->when($status !== 'all' && ProjectStatus::tryFrom($status) !== null, fn ($q) => $q->where('status', $status))
+            ->latest('id')
+            ->cursorPaginate(20)
+            ->withQueryString();
 
         return view('admin.projects.index', compact('projects', 'status'));
     }
 
-    public function show(Project $project)
+    public function show(Project $project): View
     {
-        $project->load(['client', 'category', 'freelancer'])->loadCount('proposals');
+        $project->load(['client:id,name,email,is_verified,completed_deals_count', 'skills:id,name', 'reviewer:id,name']);
 
         return view('admin.projects.show', compact('project'));
     }
 
-    public function approve(Project $project): RedirectResponse
+    public function approve(Request $request, Project $project, ReviewProjectAction $action): RedirectResponse
     {
-        abort_unless(in_array($project->status, [Project::PENDING, Project::REJECTED], true), 403);
+        $action->approve($project, $request->user());
 
-        $project->forceFill([
-            'status' => Project::APPROVED,
-            'approved_at' => now(),
-            'rejection_reason' => null,
-        ])->save();
-
-        return redirect()->route('admin.projects.index')->with('success', 'اتوافق على المشروع واتنشر.');
+        return back()->with('status', 'تمت الموافقة على المشروع ونشره بنجاح.');
     }
 
-    public function reject(Request $request, Project $project): RedirectResponse
+    public function reject(Request $request, Project $project, ReviewProjectAction $action): RedirectResponse
     {
-        abort_unless($project->status === Project::PENDING, 403);
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:10', 'max:1000'],
+        ], [
+            'reason.required' => 'يرجى كتابة سبب الرفض.',
+        ]);
 
-        $data = $request->validate(['rejection_reason' => ['required', 'string', 'min:5', 'max:500']]);
+        $action->reject($project, $request->user(), (string) $validated['reason']);
 
-        $project->forceFill([
-            'status' => Project::REJECTED,
-            'rejection_reason' => $data['rejection_reason'],
-        ])->save();
-
-        return redirect()->route('admin.projects.index')->with('success', 'اترفض المشروع وسبب الرفض ظاهر للعميل.');
+        return back()->with('status', 'تم رفض المشروع وإرسال إشعار للعميل بالسبب.');
     }
 }

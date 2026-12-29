@@ -15,5 +15,12 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "@fontsource/cairo": "^6.0.0",
+        "@fontsource/ibm-plex-sans-arabic": "^6.0.0",
+        "alpinejs": "^3.17.6",
+        "laravel-echo": "^2.6.5",
+        "pusher-js": "^8.6.0"
     }
 }

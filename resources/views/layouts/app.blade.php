@@ -1,261 +1,291 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="scroll-smooth">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', config('app.name'))</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
-                        display: ['"Reem Kufi"', '"IBM Plex Sans Arabic"', 'sans-serif'],
-                    },
-                    colors: {
-                        ink: { DEFAULT: '#101B2D', 700: '#2B3850', 500: '#5B6779', 300: '#B7C0CD', 200: '#DDE2E9', 100: '#EBEEF3', 50: '#F4F6F8' },
-                        lapis: { 50: '#EEF2FD', 100: '#DBE4FB', 200: '#B9C9F7', 500: '#3358E0', 600: '#2548CC', 700: '#1D3AA8', 800: '#162C80', 900: '#0F2054', 950: '#0A1640' },
-                        saffron: { 300: '#FFD97A', 400: '#F5B324', 500: '#E39B0B' },
-                    },
-                },
-            },
+    @if (config('broadcasting.default') === 'reverb' && config('reverb.apps.apps.0.key'))
+        <meta name="reverb-key" content="{{ config('reverb.apps.apps.0.key') }}">
+        <meta name="reverb-host" content="{{ config('reverb.apps.apps.0.options.host', '127.0.0.1') }}">
+        <meta name="reverb-port" content="{{ config('reverb.apps.apps.0.options.port', 8080) }}">
+        <meta name="reverb-scheme" content="{{ config('reverb.apps.apps.0.options.scheme', 'http') }}">
+    @endif
+    <title>@yield('title', config('shagalni.name').' — '.config('shagalni.tagline'))</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preload" href="/fonts/cairo-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/cairo-arabic-500.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/cairo-arabic-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/cairo-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/cairo-arabic-800.woff2" as="font" type="font/woff2" crossorigin>
+    <meta name="description" content="@yield('description', 'شغلني منصة عربية للعمل الحر بنظام المشاريع والضمان المالي الآمن — اعمل بثقة.')">
+    <style nonce="{{ $cspNonce ?? '' }}">
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-display: block;
+            font-weight: 400;
+            src: url('/fonts/cairo-arabic-400.woff2') format('woff2');
+            unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EFD-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
         }
-    </script>
-    <style type="text/tailwindcss">
-        @layer components {
-            .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-lapis-500 focus-visible:ring-offset-2 disabled:opacity-50; }
-            .btn-primary { @apply bg-lapis-600 text-white shadow-lg shadow-lapis-600/25 hover:-translate-y-0.5 hover:bg-lapis-700; }
-            .btn-accent { @apply bg-saffron-400 text-ink shadow-lg shadow-saffron-400/30 hover:-translate-y-0.5 hover:bg-saffron-500; }
-            .btn-outline { @apply border border-ink-200 bg-white text-ink hover:border-lapis-500 hover:text-lapis-700; }
-            .btn-danger { @apply bg-red-600 text-white hover:bg-red-700; }
-            .btn-ghost { @apply text-ink-700 hover:bg-ink-100; }
-            .btn-sm { @apply px-3 py-1.5 text-xs; }
-            .btn-lg { @apply px-6 py-3.5 text-base; }
-            .input { @apply block w-full rounded-lg border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-300 transition focus:border-lapis-500 focus:outline-none focus:ring-4 focus:ring-lapis-500/15; }
-            .label { @apply mb-1.5 block text-sm font-semibold text-ink-700; }
-            .panel { @apply rounded-xl border border-ink-200 bg-white; }
-            .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:border-lapis-500/40 hover:shadow-xl hover:shadow-lapis-900/10; }
-            .err { @apply mt-1 text-xs font-medium text-red-600; }
-            .th { @apply px-4 py-3 text-start text-xs font-semibold text-ink-500; }
-            .td { @apply px-4 py-3 text-sm; }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-display: block;
+            font-weight: 500;
+            src: url('/fonts/cairo-arabic-500.woff2') format('woff2');
+            unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EFD-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-display: block;
+            font-weight: 600;
+            src: url('/fonts/cairo-arabic-600.woff2') format('woff2');
+            unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EFD-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-display: block;
+            font-weight: 700;
+            src: url('/fonts/cairo-arabic-700.woff2') format('woff2');
+            unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EFD-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+        }
+        @font-face {
+            font-family: 'Cairo';
+            font-style: normal;
+            font-display: block;
+            font-weight: 800;
+            src: url('/fonts/cairo-arabic-800.woff2') format('woff2');
+            unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EFD-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
+        }
+        :root {
+            --shg-primary: {{ config('shagalni.theme.primary') }};
+            --shg-primary-hover: {{ config('shagalni.theme.primary_hover') }};
+            --shg-primary-soft: {{ config('shagalni.theme.primary_soft') }};
+            --shg-bg: {{ config('shagalni.theme.bg') }};
+            --shg-surface: {{ config('shagalni.theme.surface') }};
+            --shg-surface-elevated: {{ config('shagalni.theme.surface_elevated') }};
+            --shg-border: {{ config('shagalni.theme.border') }};
+            --shg-text: {{ config('shagalni.theme.text') }};
+            --shg-muted: {{ config('shagalni.theme.muted') }};
         }
     </style>
-    <style>
-        .bg-grid {
-            background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
-            background-size: 44px 44px;
-            -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 75%);
-            mask-image: radial-gradient(ellipse at center, #000 35%, transparent 75%);
-        }
-        .text-gradient {
-            background-image: linear-gradient(90deg, #F5B324, #FFD97A 45%, #9DB3FF);
-            -webkit-background-clip: text; background-clip: text; color: transparent;
-        }
-        @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
-        @keyframes pulse-glow { 0%, 100% { opacity: .55 } 50% { opacity: .9 } }
-        .float { animation: float 6s ease-in-out infinite; }
-        .float-delay { animation: float 7s ease-in-out -3s infinite; }
-        .glow { animation: pulse-glow 7s ease-in-out infinite; }
-        @media (prefers-reduced-motion: reduce) { .float, .float-delay, .glow { animation: none; } html { scroll-behavior: auto; } }
-        details > summary { list-style: none; } details > summary::-webkit-details-marker { display: none; }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col bg-ink-50 font-sans text-ink antialiased">
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+    @php
+        $navUser = auth()->user();
+        $navUnreadNotifications = $navUser ? $navUser->unreadNotifications()->count() : 0;
+        $navUnreadMessages = 0;
+        if ($navUser && ! $navUser->isAdmin()) {
+            $navUnreadMessages = $navUser->isClient()
+                ? (int) \App\Models\Conversation::query()->where('client_id', $navUser->id)->sum('client_unread_count')
+                : (int) \App\Models\Conversation::query()->where('freelancer_id', $navUser->id)->sum('freelancer_unread_count');
+        }
+    @endphp
 
-@php
-    $u = auth()->user();
-    $links = [['projects.index', 'تصفّح المشاريع', 'search', ['projects.*']]];
-
-    if (! $u || ! $u->isAdmin()) {
-        $links[] = ['how-it-works', 'كيف تعمل المنصة', 'sparkles', ['how-it-works']];
-    }
-    if ($u?->isClient()) {
-        $links[] = ['client.projects.index', 'مشاريعي', 'folder-open', ['client.projects.index', 'client.projects.show', 'client.projects.edit']];
-        $links[] = ['client.projects.create', 'أضف مشروع', 'plus', ['client.projects.create']];
-    } elseif ($u?->isFreelancer()) {
-        $links[] = ['freelancer.proposals.index', 'عروضي', 'file-text', ['freelancer.*']];
-    } elseif ($u?->isAdmin()) {
-        $links[] = ['admin.projects.index', 'مراجعة المشاريع', 'shield-check', ['admin.projects.*']];
-        $links[] = ['admin.users.index', 'المستخدمون', 'users', ['admin.users.*']];
-        $links[] = ['admin.categories.index', 'التصنيفات', 'tag', ['admin.categories.*']];
-        $links[] = ['admin.messages.index', 'الرسائل', 'inbox', ['admin.messages.*']];
-    }
-@endphp
-
-<header class="sticky top-0 z-40 border-b border-ink-200/70 bg-white/80 backdrop-blur-xl">
-    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-            <span class="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-lapis-500 to-lapis-800 shadow-md shadow-lapis-600/30">
-                <x-icon name="zap" class="size-5 text-saffron-400" />
-            </span>
-            <span class="font-display text-xl font-bold text-lapis-900">{{ config('app.name') }}</span>
-        </a>
-
-        <nav class="hidden items-center gap-1 lg:flex" aria-label="التنقل الرئيسي">
-            @foreach ($links as [$route, $label, $icon, $patterns])
-                <a href="{{ route($route) }}"
-                   class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition {{ request()->routeIs(...$patterns) ? 'bg-lapis-50 text-lapis-700' : 'text-ink-500 hover:bg-ink-100 hover:text-ink' }}">
-                    <x-icon :name="$icon" class="size-4" /> {{ $label }}
+    <header class="sticky top-0 z-40 border-b border-[var(--shg-border)] bg-[var(--shg-bg)]/90 backdrop-blur" x-data="{ open: false }">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-6 shrink-0">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+                    <x-logo size="md" />
+                    <span class="flex flex-col leading-tight">
+                        <span class="text-base font-extrabold tracking-tight text-[var(--shg-text)]">{{ config('shagalni.name') }}</span>
+                        <span class="text-[11px] text-[var(--shg-muted)]">{{ config('shagalni.tagline') }}</span>
+                    </span>
                 </a>
-            @endforeach
-        </nav>
 
-        <div class="flex items-center gap-2">
-            @auth
-                <details class="relative" id="user-menu">
-                    <summary class="flex cursor-pointer items-center gap-2 rounded-full border border-ink-200 bg-white py-1 pe-3 ps-1 transition hover:border-lapis-500">
-                        <span class="flex size-8 items-center justify-center rounded-full bg-lapis-600 text-sm font-bold text-white">{{ mb_substr($u->name, 0, 1) }}</span>
-                        <span class="hidden max-w-[8rem] truncate text-sm font-semibold sm:block">{{ $u->name }}</span>
-                        <x-icon name="chevron-down" class="size-4 text-ink-500" />
-                    </summary>
-                    <div class="absolute end-0 mt-2 w-56 overflow-hidden rounded-xl border border-ink-200 bg-white p-1.5 shadow-xl shadow-ink/10">
-                        <div class="px-3 py-2">
-                            <p class="truncate text-sm font-bold">{{ $u->name }}</p>
-                            <p class="truncate text-xs text-ink-500">{{ ['admin' => 'مدير المنصة', 'client' => 'عميل', 'freelancer' => 'مستقل'][$u->role] ?? '' }}</p>
-                        </div>
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold hover:bg-ink-50">
-                            <x-icon name="layout-dashboard" class="size-4 text-ink-500" /> لوحة التحكم
+                <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+                    <a href="{{ route('projects.index') }}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 whitespace-nowrap text-[var(--shg-muted)] hover:bg-[var(--shg-surface)] hover:text-[var(--shg-text)] transition"><x-icon name="briefcase" />المشاريع</a>
+                    <a href="{{ route('freelancers.index') }}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 whitespace-nowrap text-[var(--shg-muted)] hover:bg-[var(--shg-surface)] hover:text-[var(--shg-text)] transition"><x-icon name="users" />المستقلون</a>
+                    <a href="{{ route('how-it-works') }}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 whitespace-nowrap text-[var(--shg-muted)] hover:bg-[var(--shg-surface)] hover:text-[var(--shg-text)] transition"><x-icon name="help" />كيف تعمل</a>
+                    <a href="{{ route('pricing') }}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 whitespace-nowrap text-[var(--shg-muted)] hover:bg-[var(--shg-surface)] hover:text-[var(--shg-text)] transition"><x-icon name="dollar" />الأسعار</a>
+                    <a href="{{ route('escrow') }}" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 whitespace-nowrap text-[var(--shg-muted)] hover:bg-[var(--shg-surface)] hover:text-[var(--shg-text)] transition"><x-icon name="shield" />الضمان</a>
+                </nav>
+            </div>
+
+            <div class="hidden lg:flex items-center gap-2 text-sm shrink-0">
+                @auth
+                    @if ($navUser->isAdmin())
+                        <a href="{{ route('admin.overview') }}" class="shg-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 whitespace-nowrap"><x-icon name="layout" />لوحة الأدمن</a>
+                    @else
+                        @if ($navUser->isClient())
+                            <a href="{{ route('client.projects.create') }}" class="shg-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 whitespace-nowrap"><x-icon name="plus" />انشر مشروعك</a>
+                        @endif
+                        <a href="{{ route('messages.index') }}" title="الرسائل" aria-label="الرسائل" class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--shg-border)] bg-[var(--shg-surface)] text-[var(--shg-muted)] hover:border-emerald-500/50 hover:text-[var(--shg-text)] transition">
+                            <x-icon name="message" class="h-4.5 w-4.5" />
+                            @if ($navUnreadMessages > 0)
+                                <span class="absolute -top-1.5 -left-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-[#04130d]">{{ $navUnreadMessages }}</span>
+                            @endif
                         </a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">
-                                <x-icon name="log-out" class="size-4" /> تسجيل الخروج
-                            </button>
-                        </form>
-                    </div>
-                </details>
-            @else
-                <a href="{{ route('login') }}" class="btn btn-ghost btn-sm hidden sm:inline-flex"><x-icon name="log-in" class="size-4" /> دخول</a>
-                <a href="{{ route('register') }}" class="btn btn-primary btn-sm"><x-icon name="user-plus" class="size-4" /> إنشاء حساب</a>
-            @endauth
+                        <a href="{{ route('notifications.index') }}" title="الإشعارات" aria-label="الإشعارات" class="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--shg-border)] bg-[var(--shg-surface)] text-[var(--shg-muted)] hover:border-emerald-500/50 hover:text-[var(--shg-text)] transition">
+                            <x-icon name="bell" class="h-4.5 w-4.5" />
+                            @if ($navUnreadNotifications > 0)
+                                <span class="absolute -top-1.5 -left-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-400 px-1 text-[10px] font-bold text-[#1a1302]">{{ $navUnreadNotifications }}</span>
+                            @endif
+                        </a>
+                    @endif
 
-            <button id="menu-btn" type="button" class="btn btn-outline btn-sm lg:hidden" aria-label="القائمة" aria-expanded="false" aria-controls="mobile-menu">
-                <x-icon name="menu" class="size-5" />
+                    <div class="relative" x-data="{ menu: false }">
+                        <button type="button" @click="menu = !menu" @keydown.escape.window="menu = false" class="shg-btn-ghost inline-flex items-center gap-2 rounded-xl px-2.5 py-1.5 cursor-pointer whitespace-nowrap">
+                            <x-avatar :user="$navUser" size="xs" rounded="lg" />
+                            <span class="max-w-[110px] truncate text-sm font-medium">{{ $navUser->name }}</span>
+                            <svg class="h-4 w-4 text-[var(--shg-muted)] transition" :class="menu ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+                        </button>
+
+                        <div x-show="menu" x-cloak @click.outside="menu = false" x-transition class="absolute left-0 mt-2 w-56 rounded-2xl border border-[var(--shg-border)] bg-[var(--shg-surface-elevated)] p-2 shadow-2xl z-50 space-y-1 text-sm">
+                            <div class="px-3 py-2 border-b border-[var(--shg-border)] mb-1">
+                                <p class="font-bold text-xs truncate">{{ $navUser->name }}</p>
+                                <p class="text-[11px] text-[var(--shg-muted)] truncate">{{ $navUser->role->label() }}</p>
+                            </div>
+                            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-[var(--shg-bg)] transition"><x-icon name="layout" />لوحة الحساب</a>
+                            @if ($navUser->isClient())
+                                <a href="{{ route('client.projects.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-[var(--shg-bg)] transition"><x-icon name="briefcase" />مشاريعي</a>
+                            @elseif ($navUser->isFreelancer())
+                                <a href="{{ route('freelancer.proposals.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-[var(--shg-bg)] transition"><x-icon name="send" />عروضي</a>
+                            @endif
+                            @if (! $navUser->isAdmin())
+                                <a href="{{ route('assessments.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-[var(--shg-bg)] transition"><x-icon name="award" />اختبار التخصص</a>
+                                <a href="{{ route('wallet.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-[var(--shg-bg)] transition"><x-icon name="wallet" />المحفظة والرصيد</a>
+                                <a href="{{ route('kyc.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-[var(--shg-bg)] transition"><x-icon name="badge-check" />توثيق الهوية</a>
+                            @endif
+                            <a href="{{ route('settings.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-[var(--shg-bg)] transition"><x-icon name="settings" />الإعدادات</a>
+                            <div class="border-t border-[var(--shg-border)] pt-1 mt-1">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-rose-300 hover:bg-rose-500/10 cursor-pointer"><x-icon name="logout" />تسجيل الخروج</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="shg-btn-ghost inline-flex items-center gap-1.5 rounded-xl px-4 py-2 whitespace-nowrap"><x-icon name="login" />دخول</a>
+                    <a href="{{ route('register') }}" class="shg-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 whitespace-nowrap"><x-icon name="sparkles" />ابدأ الآن</a>
+                @endauth
+            </div>
+
+            <button type="button" @click="open = !open" aria-label="فتح القائمة" class="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--shg-border)] text-[var(--shg-text)] shrink-0">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    <path x-show="open" x-cloak stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
             </button>
         </div>
-    </div>
 
-    <nav id="mobile-menu" class="hidden border-t border-ink-200 bg-white lg:hidden" aria-label="قائمة الموبايل">
-        <div class="mx-auto max-w-6xl space-y-1 px-4 py-3">
-            @foreach ($links as [$route, $label, $icon, $patterns])
-                <a href="{{ route($route) }}" class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold {{ request()->routeIs(...$patterns) ? 'bg-lapis-50 text-lapis-700' : 'text-ink-700 hover:bg-ink-50' }}">
-                    <x-icon :name="$icon" class="size-5" /> {{ $label }}
-                </a>
-            @endforeach
-            @guest
-                <a href="{{ route('login') }}" class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold text-ink-700 hover:bg-ink-50"><x-icon name="log-in" class="size-5" /> دخول</a>
-            @endguest
-        </div>
-    </nav>
-</header>
-
-@if (session('success') || session('error'))
-    <div class="mx-auto mt-4 w-full max-w-6xl space-y-2 px-4" role="status">
-        @if (session('success'))
-            <div class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-                <x-icon name="circle-check" class="size-5 shrink-0" /> {{ session('success') }}
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
-                <x-icon name="circle-alert" class="size-5 shrink-0" /> {{ session('error') }}
-            </div>
-        @endif
-    </div>
-@endif
-
-<main class="flex-1">
-    @yield('content')
-</main>
-
-<footer class="relative mt-20 overflow-hidden bg-lapis-950 text-lapis-200">
-    <div class="pointer-events-none absolute -bottom-32 start-10 size-80 rounded-full bg-lapis-600/20 blur-3xl"></div>
-
-    <div class="relative mx-auto max-w-6xl px-4 pt-14">
-        <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div>
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                    <span class="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-lapis-500 to-lapis-700">
-                        <x-icon name="zap" class="size-5 text-saffron-400" />
-                    </span>
-                    <span class="font-display text-2xl font-bold text-white">{{ config('app.name') }}</span>
-                </a>
-                <p class="mt-4 max-w-sm text-sm leading-7 text-lapis-200/80">
-                    منصة بتجمع أصحاب المشاريع بالمستقلين. كل مشروع بيتراجع من الإدارة قبل ما يتنشر، والعروض بتوصلك بسعر ومدة واضحين.
-                </p>
-                <a href="mailto:{{ config('mail.from.address') }}" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-saffron-400">
-                    <x-icon name="mail" class="size-4" /> {{ config('mail.from.address') }}
-                </a>
-            </div>
-
-            <div>
-                <h3 class="text-sm font-bold text-white">المنصة</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    <li><a href="{{ route('projects.index') }}" class="hover:text-white">تصفّح المشاريع</a></li>
-                    <li><a href="{{ route('how-it-works') }}" class="hover:text-white">كيف تعمل المنصة</a></li>
-                    <li><a href="{{ route('about') }}" class="hover:text-white">من نحن</a></li>
-                    <li><a href="{{ route('faq') }}" class="hover:text-white">الأسئلة الشائعة</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h3 class="text-sm font-bold text-white">ابدأ دلوقتي</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    @guest
-                        <li><a href="{{ route('register') }}" class="hover:text-white">إنشاء حساب</a></li>
-                        <li><a href="{{ route('login') }}" class="hover:text-white">تسجيل الدخول</a></li>
+        <div x-show="open" x-cloak class="lg:hidden border-t border-[var(--shg-border)] bg-[var(--shg-surface)] px-4 py-4 space-y-2 text-sm">
+            <a href="{{ route('projects.index') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="briefcase" />المشاريع</a>
+            <a href="{{ route('freelancers.index') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="users" />المستقلون</a>
+            <a href="{{ route('how-it-works') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="help" />كيف تعمل</a>
+            <a href="{{ route('pricing') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="dollar" />الأسعار</a>
+            <a href="{{ route('escrow') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="shield" />الضمان</a>
+            <div class="border-t border-[var(--shg-border)] pt-3 space-y-2">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="layout" />لوحة الحساب</a>
+                    @if ($navUser->isAdmin())
+                        <a href="{{ route('admin.overview') }}" class="flex items-center justify-center gap-2 rounded-xl shg-btn-primary px-4 py-2 text-center"><x-icon name="layout" />لوحة الأدمن</a>
                     @else
-                        <li><a href="{{ route('dashboard') }}" class="hover:text-white">لوحة التحكم</a></li>
-                    @endguest
-                    @if (! $u || $u->isClient())
-                        <li><a href="{{ $u ? route('client.projects.create') : route('register') }}" class="hover:text-white">انشر مشروع</a></li>
+                        <a href="{{ route('messages.index') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="message" />الرسائل ({{ $navUnreadMessages }})</a>
+                        <a href="{{ route('notifications.index') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="bell" />الإشعارات ({{ $navUnreadNotifications }})</a>
+                        <a href="{{ route('wallet.index') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="wallet" />المحفظة</a>
+                        @if ($navUser->isClient())
+                            <a href="{{ route('client.projects.create') }}" class="flex items-center justify-center gap-2 rounded-xl shg-btn-primary px-4 py-2 text-center"><x-icon name="plus" />انشر مشروعك</a>
+                        @endif
                     @endif
-                </ul>
-            </div>
-
-            <div>
-                <h3 class="text-sm font-bold text-white">قانوني</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    <li><a href="{{ route('terms') }}" class="hover:text-white">الشروط والأحكام</a></li>
-                    <li><a href="{{ route('privacy') }}" class="hover:text-white">سياسة الخصوصية</a></li>
-                    <li><a href="{{ route('contact') }}" class="hover:text-white">اتصل بنا</a></li>
-                </ul>
+                    <a href="{{ route('settings.index') }}" class="flex items-center gap-2 rounded-lg px-3 py-2 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="settings" />الإعدادات</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="flex w-full items-center gap-2 text-right rounded-lg px-3 py-2 text-rose-300 hover:bg-[var(--shg-surface-elevated)]"><x-icon name="logout" />تسجيل الخروج</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="flex items-center justify-center gap-2 rounded-xl shg-btn-ghost px-4 py-2 text-center"><x-icon name="login" />دخول</a>
+                    <a href="{{ route('register') }}" class="flex items-center justify-center gap-2 rounded-xl shg-btn-primary px-4 py-2 text-center"><x-icon name="sparkles" />ابدأ الآن</a>
+                @endauth
             </div>
         </div>
+    </header>
 
-        <div class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-6 text-xs text-lapis-200/70">
-            <span>© {{ date('Y') }} {{ config('app.name') }}. كل الحقوق محفوظة.</span>
-            <span class="flex items-center gap-4">
-                <a href="{{ route('terms') }}" class="hover:text-white">الشروط</a>
-                <a href="{{ route('privacy') }}" class="hover:text-white">الخصوصية</a>
-                <a href="#top" onclick="window.scrollTo({top:0});return false;" class="flex items-center gap-1 hover:text-white">لفوق <x-icon name="arrow-up" class="size-3.5" /></a>
-            </span>
+    <main class="flex-1">
+        @if (session('status'))
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-5" x-data="{ show: true }" x-show="show" x-transition>
+                <div role="status" class="flex items-start justify-between gap-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100 shadow-lg shadow-emerald-950/20 wrap-anywhere">
+                    <div class="flex items-start gap-2.5">
+                        <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300">
+                            <x-icon name="check-circle" class="h-4 w-4" />
+                        </span>
+                        <span class="leading-relaxed">{{ session('status') }}</span>
+                    </div>
+                    <button type="button" @click="show = false" aria-label="إغلاق" class="text-emerald-300/70 hover:text-emerald-200 cursor-pointer shrink-0">✕</button>
+                </div>
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-5" x-data="{ show: true }" x-show="show" x-transition>
+                <div role="alert" class="flex items-start justify-between gap-3 rounded-2xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-100 shadow-lg shadow-rose-950/20 wrap-anywhere">
+                    <div class="flex items-start gap-2.5">
+                        <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-rose-500/20 text-rose-300">
+                            <x-icon name="info" class="h-4 w-4" />
+                        </span>
+                        <div class="space-y-1">
+                            @foreach ($errors->all() as $error)
+                                <p>{{ $error }}</p>
+                            @endforeach
+                        </div>
+                    </div>
+                    <button type="button" @click="show = false" aria-label="إغلاق" class="text-rose-300/70 hover:text-rose-200 cursor-pointer shrink-0">✕</button>
+                </div>
+            </div>
+        @endif
+
+        @yield('content')
+    </main>
+
+    <footer class="mt-16 border-t border-[var(--shg-border)] bg-[var(--shg-surface)]">
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <x-logo size="sm" />
+                        <span class="font-extrabold text-lg">{{ config('shagalni.name') }}</span>
+                    </div>
+                    <p class="text-sm text-[var(--shg-muted)] leading-relaxed">منصة عربية للعمل الحر بنظام المشاريع والصفقات المضمونة ماليًا. {{ config('shagalni.tagline') }}.</p>
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-sm font-semibold text-[var(--shg-text)]">المنصة</h3>
+                    <ul class="space-y-2 text-sm text-[var(--shg-muted)]">
+                        <li><a href="{{ route('projects.index') }}" class="hover:text-[var(--shg-text)]">تصفّح المشاريع</a></li>
+                        <li><a href="{{ route('freelancers.index') }}" class="hover:text-[var(--shg-text)]">المستقلون</a></li>
+                        <li><a href="{{ route('how-it-works') }}" class="hover:text-[var(--shg-text)]">كيف تعمل شغلني</a></li>
+                        <li><a href="{{ route('pricing') }}" class="hover:text-[var(--shg-text)]">الأسعار والعمولة</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-sm font-semibold text-[var(--shg-text)]">الثقة والمساعدة</h3>
+                    <ul class="space-y-2 text-sm text-[var(--shg-muted)]">
+                        <li><a href="{{ route('escrow') }}" class="hover:text-[var(--shg-text)]">الضمان وحل النزاعات</a></li>
+                        <li><a href="{{ route('faq') }}" class="hover:text-[var(--shg-text)]">الأسئلة الشائعة</a></li>
+                        <li><a href="{{ route('about') }}" class="hover:text-[var(--shg-text)]">من نحن</a></li>
+                        <li><a href="{{ route('contact') }}" class="hover:text-[var(--shg-text)]">تواصل معنا</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="mb-3 text-sm font-semibold text-[var(--shg-text)]">قانوني</h3>
+                    <ul class="space-y-2 text-sm text-[var(--shg-muted)]">
+                        <li><a href="{{ route('terms') }}" class="hover:text-[var(--shg-text)]">الشروط والأحكام</a></li>
+                        <li><a href="{{ route('privacy') }}" class="hover:text-[var(--shg-text)]">سياسة الخصوصية</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-10 flex flex-col gap-2 border-t border-[var(--shg-border)] pt-6 text-xs text-[var(--shg-muted)] sm:flex-row sm:items-center sm:justify-between">
+                <p>© {{ date('Y') }} {{ config('shagalni.name') }} ({{ config('shagalni.name_en') }}). جميع الحقوق محفوظة.</p>
+                <p>جميع المعاملات محمية بنظام الاحتجاز المالي (Escrow) ولا نُخزّن بيانات البطاقات البنكية.</p>
+            </div>
         </div>
-    </div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
-<script>
-    lucide.createIcons();
-
-    const btn = document.getElementById('menu-btn'), menu = document.getElementById('mobile-menu');
-    btn?.addEventListener('click', () => {
-        const open = menu.classList.toggle('hidden') === false;
-        btn.setAttribute('aria-expanded', open);
-    });
-
-    document.addEventListener('click', (e) => {
-        const d = document.getElementById('user-menu');
-        if (d && !d.contains(e.target)) d.removeAttribute('open');
-    });
-</script>
+    </footer>
 </body>
 </html>

@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Jobs\CleanupExpiredKycJob;
+use App\Jobs\ReleasePendingEarningsJob;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Schedule::job(new ReleasePendingEarningsJob)->hourly();
+Schedule::job(new CleanupExpiredKycJob)->dailyAt('03:00');

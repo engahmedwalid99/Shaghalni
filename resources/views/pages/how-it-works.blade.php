@@ -1,56 +1,36 @@
 @extends('layouts.app')
-@section('title', 'كيف تعمل المنصة')
+
+@section('title', 'كيف تعمل '.config('shagalni.name'))
 
 @section('content')
-<x-page-header icon="sparkles" title="كيف تعمل المنصة" subtitle="خطوات واضحة للعميل وللمستقل، من أول مشروع لحد التسليم." />
+    <section class="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 space-y-12">
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+            <h1 class="text-3xl sm:text-4xl font-bold">كيف تعمل منصة {{ config('shagalni.name') }}؟</h1>
+            <p class="text-[var(--shg-muted)] leading-relaxed">نظام مشاريع صافٍ ومباشر بدون تشتيت: لا خدمات ولا معارض أعمال، بل مشروع واضح وعروض شفافة وصفقة محمية ماليًا من البداية حتى التسليم.</p>
+        </div>
 
-<div class="mx-auto max-w-6xl space-y-16 px-4 py-16">
-    @foreach ([
-        ['للعملاء', 'briefcase', 'bg-lapis-600', [
-            ['user-plus', 'سجّل كعميل', 'أنشئ حساب مجاني واختار نوع الحساب «عميل».'],
-            ['file-text', 'انشر مشروعك', 'اكتب العنوان والتفاصيل والميزانية والموعد، واختار التصنيف.'],
-            ['shield-check', 'استنى المراجعة', 'الإدارة بتراجع المشروع. لو اترفض هتشوف السبب وتقدر تعدّل وتعيد الإرسال.'],
-            ['message-square', 'قارن العروض', 'بعد النشر بيوصلك عروض بسعر ومدة تنفيذ وخطة من كل مستقل.'],
-            ['handshake', 'اقبل عرض', 'قبولك لعرض بيبدأ المشروع ويقفل باقي العروض.'],
-            ['circle-check', 'استلم واقفل', 'لما تستلم الشغل كامل اقفل المشروع كمكتمل.'],
-        ]],
-        ['للمستقلين', 'laptop', 'bg-saffron-400 !text-ink', [
-            ['user-plus', 'سجّل كمستقل', 'أنشئ حساب واختار نوع الحساب «مستقل».'],
-            ['search', 'دوّر على مشروع', 'تصفّح المشاريع المنشورة، وفلتر بالتصنيف أو الكلمة.'],
-            ['send', 'قدّم عرضك', 'اكتب خطتك وسعرك ومدة التنفيذ. عرض واحد لكل مشروع.'],
-            ['clock', 'استنى الرد', 'تابع حالة عروضك من صفحة «عروضي»، وتقدر تسحب العرض قبل الرد.'],
-            ['rocket', 'ابدأ التنفيذ', 'لما عرضك يتقبل المشروع بيظهر في «شغلي الحالي».'],
-        ]],
-    ] as [$who, $whoIcon, $badge, $steps])
-        <section>
-            <div class="flex items-center gap-3">
-                <span class="flex size-11 items-center justify-center rounded-xl {{ $badge }} text-white"><x-icon :name="$whoIcon" class="size-5" /></span>
-                <h2 class="font-display text-3xl font-bold">{{ $who }}</h2>
+        <div class="grid gap-6 md:grid-cols-2">
+            <div class="shg-card p-7 space-y-4">
+                <h2 class="text-xl font-bold" style="color: var(--shg-primary);">رحلة العميل (صاحب المشروع)</h2>
+                <ol class="space-y-3 text-sm leading-relaxed text-[#dce8e1] list-decimal list-inside">
+                    <li><strong>انشر مشروعك مجانًا:</strong> صف المطلوب وحدّد الميزانية بالدولار والمدة ومستوى الخبرة والمهارات المطلوبة.</li>
+                    <li><strong>مراجعة الجودة:</strong> يراجع فريقنا المشروع سريعًا للتأكد من وضوح النطاق قبل ظهوره للمستقلين.</li>
+                    <li><strong>قارن العروض:</strong> استلم عروضًا مفصّلة بالسعر والمدة وخطة التنفيذ، ويمكنك رفض أي عرض أو قبوله لاحقًا ما دام المشروع مفتوحًا.</li>
+                    <li><strong>اقبل العرض بالدفع الآمن:</strong> عبر Paymob محليًا أو PayPal دوليًا أو رصيد محفظتك. لا يُقبل أي عرض إلا بعد تأكيد الدفع من الخادم.</li>
+                    <li><strong>تابع داخل محادثة الصفقة:</strong> تواصل لحظيًا وتبادل الملفات، وعند استلام العمل اضغط «تأكيد الاستلام» أو اطلب تعديلات.</li>
+                </ol>
             </div>
 
-            <ol class="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                @foreach ($steps as $i => [$icon, $title, $text])
-                    <li class="panel card-hover relative p-6">
-                        <span class="absolute end-5 top-4 font-display text-4xl font-bold text-ink-100">{{ $i + 1 }}</span>
-                        <x-icon :name="$icon" class="size-7 text-lapis-600" />
-                        <h3 class="mt-4 text-lg font-bold">{{ $title }}</h3>
-                        <p class="mt-2 text-sm leading-7 text-ink-500">{{ $text }}</p>
-                    </li>
-                @endforeach
-            </ol>
-        </section>
-    @endforeach
-
-    <div class="relative overflow-hidden rounded-3xl bg-lapis-900 px-8 py-12 text-center text-white">
-        <div class="bg-grid pointer-events-none absolute inset-0 opacity-40"></div>
-        <div class="relative">
-            <h2 class="font-display text-3xl font-bold">عندك سؤال؟</h2>
-            <p class="mt-2 text-lapis-100">ممكن تلاقي إجابته في الأسئلة الشائعة.</p>
-            <div class="mt-6 flex flex-wrap justify-center gap-3">
-                <a href="{{ route('faq') }}" class="btn btn-accent"><x-icon name="circle-help" class="size-4" /> الأسئلة الشائعة</a>
-                @guest <a href="{{ route('register') }}" class="btn border border-white/25 text-white hover:bg-white/10">ابدأ دلوقتي</a> @endguest
+            <div class="shg-card p-7 space-y-4">
+                <h2 class="text-xl font-bold" style="color: var(--shg-primary);">رحلة المستقل (مقدّم الخدمة)</h2>
+                <ol class="space-y-3 text-sm leading-relaxed text-[#dce8e1] list-decimal list-inside">
+                    <li><strong>جهّز ملفك المهني:</strong> أضف مسماك الوظيفي ونبذتك وسعرك ومهاراتك، ووثّق هويتك للحصول على شارة «موثّق».</li>
+                    <li><strong>قدّم عروضك مجانًا:</strong> يظهر لك أمام عينيك «نسبة الخدمة ({{ $commissionPercent }}%)» و«صافي ما ستستلمه» قبل إرسال كل عرض.</li>
+                    <li><strong>نفّذ بثقة بعد الاحتجاز:</strong> لا يبدأ التنفيذ إلا بعد احتجاز قيمة الصفقة فعليًا لدى المنصة.</li>
+                    <li><strong>سلّم العمل داخل الصفقة:</strong> أرسل طلب «تسليم العمل» ليراجعه العميل ويؤكد الاستلام.</li>
+                    <li><strong>استلم أرباحك:</strong> تدخل المستحقات فور التأكيد في الرصيد المعلّق وتصبح قابلة للسحب بعد {{ $holdDays }} يوم عمل (دون احتساب الجمعة والسبت).</li>
+                </ol>
             </div>
         </div>
-    </div>
-</div>
+    </section>
 @endsection

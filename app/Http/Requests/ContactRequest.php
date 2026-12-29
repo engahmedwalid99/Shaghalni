@@ -14,11 +14,20 @@ class ContactRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'min:2', 'max:120'],
             'email' => ['required', 'email', 'max:255'],
-            'subject' => ['required', 'string', 'max:150'],
-            'message' => ['required', 'string', 'min:10', 'max:3000'],
-            'website' => ['prohibited'],
+            'subject' => ['required', 'string', 'min:4', 'max:180'],
+            'message' => ['required', 'string', 'min:15', 'max:3000'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'الاسم مطلوب.',
+            'email.required' => 'البريد الإلكتروني مطلوب.',
+            'subject.required' => 'موضوع الرسالة مطلوب.',
+            'message.min' => 'يرجى كتابة رسالة لا تقل عن 15 حرفًا.',
         ];
     }
 }

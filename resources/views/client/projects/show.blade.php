@@ -1,101 +1,156 @@
 @extends('layouts.app')
-@section('title', $project->title)
+
+@section('title', $project->title.' — إدارة العروض')
 
 @section('content')
-<div class="mx-auto max-w-4xl px-4 pt-10">
-    <a href="{{ route('client.projects.index') }}" class="text-sm font-semibold text-ink-500 hover:text-lapis-700">‹ مشاريعي</a>
-
-    <div class="mt-4 flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <x-status-badge :status="$project->status" />
-            <h1 class="mt-2 font-display text-3xl font-bold leading-snug">{{ $project->title }}</h1>
-            <p class="mt-1 text-sm text-ink-500">{{ $project->category->name }} · ${{ number_format($project->budget_min) }}–{{ number_format($project->budget_max) }}</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-            @if ($project->status === 'approved')
-                <a href="{{ route('projects.show', $project) }}" class="btn btn-outline btn-sm">شوف الصفحة العامة</a>
-            @endif
-            @if ($project->isEditable())
-                <a href="{{ route('client.projects.edit', $project) }}" class="btn btn-outline btn-sm">تعديل</a>
-            @endif
-            @if (! in_array($project->status, ['in_progress', 'completed']))
-                <form method="POST" action="{{ route('client.projects.destroy', $project) }}" onsubmit="return confirm('تمسح المشروع نهائيًا؟')">
-                    @csrf @method('DELETE')
-                    <button class="btn btn-sm border border-red-200 text-red-700 hover:bg-red-50">مسح</button>
-                </form>
-            @endif
-        </div>
-    </div>
-
-    @if ($project->status === 'pending')
-        <div class="mt-6 rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">المشروع عند الإدارة للمراجعة. هتوصلك النتيجة هنا، وبعد الموافقة بيظهر للمستقلين.</div>
-    @elseif ($project->status === 'rejected')
-        <div class="mt-6 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            <p class="font-bold">اترفض المشروع</p>
-            <p class="mt-1">{{ $project->rejection_reason }}</p>
-            <a href="{{ route('client.projects.edit', $project) }}" class="btn btn-danger btn-sm mt-3">عدّل وأعد الإرسال</a>
-        </div>
-    @endif
-
-    <section class="panel mt-6 p-6">
-        <h2 class="font-bold">تفاصيل المشروع</h2>
-        <p class="mt-3 whitespace-pre-line text-[15px] leading-8 text-ink-700">{{ $project->description }}</p>
-    </section>
-
-    {{-- مستقل معيّن --}}
-    @if ($project->freelancer)
-        <section class="panel mt-6 flex flex-wrap items-center justify-between gap-4 p-6">
-            <div>
-                <p class="text-xs text-ink-500">المستقل المنفّذ</p>
-                <p class="mt-1 font-bold">{{ $project->freelancer->name }}</p>
-                <p class="text-sm text-ink-500">{{ $project->freelancer->email }}</p>
+    <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="space-y-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h1 class="text-2xl font-bold wrap-anywhere">{{ $project->title }}</h1>
+                    <x-status-badge :tone="$project->status->tone()" :label="$project->status->label()" />
+                </div>
+                <p class="text-sm text-[var(--shg-muted)]">{{ $project->formattedBudgetRange() }} · {{ $project->duration_days }} يوم · {{ $project->proposals->count() }} عرض</p>
             </div>
-            @if ($project->status === 'in_progress')
-                <form method="POST" action="{{ route('client.projects.complete', $project) }}" onsubmit="return confirm('تأكّد إنك استلمت الشغل كامل؟')">
-                    @csrf @method('PATCH')
-                    <button class="btn btn-primary">استلمت الشغل، اقفل المشروع</button>
-                </form>
-            @endif
-        </section>
-    @endif
-
-    {{-- العروض --}}
-    @if (in_array($project->status, ['approved', 'in_progress', 'completed']))
-        <section class="mt-8">
-            <h2 class="text-xl font-bold">العروض ({{ $project->proposals->count() }})</h2>
-
-            @forelse ($project->proposals as $proposal)
-                <article class="panel mt-4 p-5">
-                    <div class="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <p class="font-bold">{{ $proposal->freelancer->name }}</p>
-                            @if ($proposal->freelancer->title) <p class="text-xs text-ink-500">{{ $proposal->freelancer->title }}</p> @endif
-                        </div>
-                        <div class="text-end">
-                            <p class="text-xl font-extrabold text-lapis-700">${{ number_format($proposal->price) }}</p>
-                            <p class="text-xs text-ink-500">{{ $proposal->delivery_days }} يوم</p>
-                        </div>
-                    </div>
-                    <p class="mt-3 whitespace-pre-line text-sm leading-7 text-ink-700">{{ $proposal->cover_letter }}</p>
-
-                    <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-4">
-                        @if ($proposal->status === 'pending' && $project->status === 'approved')
-                            <form method="POST" action="{{ route('client.proposals.accept', $proposal) }}" onsubmit="return confirm('تقبل العرض ده؟ باقي العروض هتترفض تلقائيًا.')">
-                                @csrf <button class="btn btn-primary btn-sm">قبول العرض</button>
+            <div class="flex flex-wrap gap-2 shrink-0">
+                @if ($project->deal?->conversation)
+                    <a href="{{ route('messages.show', $project->deal->conversation) }}" class="shg-btn-primary rounded-xl px-5 py-2.5 text-sm">فتح محادثة الصفقة</a>
+                @endif
+                @if ($project->canBeEditedByClient())
+                    <a href="{{ route('client.projects.edit', $project) }}" class="shg-btn-ghost rounded-xl px-4 py-2 text-sm">تعديل</a>
+                @endif
+                @if ($project->accepted_proposal_id === null && $project->status->value === 'open')
+                    <x-confirm-modal
+                        triggerLabel="إلغاء المشروع"
+                        triggerClass="rounded-xl border border-rose-500/40 px-4 py-2 text-sm text-rose-300 hover:bg-rose-500/10"
+                        title="إلغاء المشروع"
+                        message="هل تريد إلغاء هذا المشروع وإيقاف استقبال العروض؟ يمكنك إعادة فتحه لاحقًا."
+                    >
+                        <x-slot:action>
+                            <form method="POST" action="{{ route('client.projects.status', $project) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="cancelled">
+                                <button type="submit" class="rounded-xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white cursor-pointer">تأكيد الإلغاء</button>
                             </form>
-                            <form method="POST" action="{{ route('client.proposals.reject', $proposal) }}">
-                                @csrf <button class="btn btn-outline btn-sm">رفض</button>
-                            </form>
-                        @else
-                            <x-status-badge :status="$proposal->status" kind="proposal" />
+                        </x-slot:action>
+                    </x-confirm-modal>
+                @elseif ($project->accepted_proposal_id === null && $project->status->value === 'cancelled')
+                    <form method="POST" action="{{ route('client.projects.status', $project) }}">
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="open">
+                        <button type="submit" class="shg-btn-primary rounded-xl px-4 py-2 text-sm cursor-pointer">إعادة فتح المشروع</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+
+        @if ($project->status->value === 'rejected' && $project->rejection_reason)
+            <div class="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200">
+                <strong>سبب رفض النشر:</strong> {{ $project->rejection_reason }}
+            </div>
+        @endif
+
+        <div class="space-y-4">
+            <h2 class="text-xl font-bold">العروض المقدّمة ({{ $project->proposals->count() }})</h2>
+            @if ($project->proposals->isEmpty())
+                <x-empty-state title="لا توجد عروض بعد" description="بمجرد نشر المشروع سيظهر للمستقلين وتبدأ العروض بالوصول هنا." />
+            @else
+                @foreach ($project->proposals as $proposal)
+                    @php
+                        $egpPiasters = \App\ValueObjects\Money::fromCents($proposal->amount_cents)->toEgpPiasters($egpRatePiasters);
+                        $egpFormatted = \App\ValueObjects\Money::formatEgpPiasters($egpPiasters);
+                    @endphp
+                    <div class="shg-card p-6 space-y-4">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <a href="{{ route('freelancers.show', $proposal->freelancer) }}" class="flex items-center gap-3">
+                                <x-avatar :user="$proposal->freelancer" size="md" />
+                                <div>
+                                    <p class="font-bold">{{ $proposal->freelancer->name }} @if ($proposal->freelancer->is_verified)<span class="text-emerald-400 text-xs">✓ موثّق</span>@endif @if ($proposal->freelancer->is_top_rated)<span class="text-amber-300 text-xs">★ ممتاز</span>@endif</p>
+                                    <p class="text-xs text-[var(--shg-muted)]">{{ $proposal->freelancer->title ?? 'مستقل' }} · ★ {{ $proposal->freelancer->formattedRating() }} ({{ $proposal->freelancer->completed_deals_count }} صفقة)</p>
+                                </div>
+                            </a>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="text-left sm:text-left">
+                                    <p class="text-xl font-bold text-emerald-300">{{ $proposal->formattedAmount() }}</p>
+                                    <p class="text-xs text-[var(--shg-muted)]">المدة: {{ $proposal->duration_days }} يوم</p>
+                                </div>
+                                <x-status-badge :tone="$proposal->status->tone()" :label="$proposal->status->label()" />
+                            </div>
+                        </div>
+
+                        <p class="text-sm leading-7 text-[#dce8e1] whitespace-pre-line wrap-anywhere">{{ $proposal->cover_letter }}</p>
+
+                        @if ($project->canAcceptProposals() && $proposal->status->value !== 'accepted')
+                            <div class="flex flex-wrap items-center gap-2 border-t border-[var(--shg-border)] pt-4" x-data="{ payOpen: false, gateway: '{{ $walletAvailableCents >= $proposal->amount_cents ? 'wallet' : 'paymob' }}' }">
+                                <button type="button" @click="payOpen = true" class="shg-btn-primary rounded-xl px-5 py-2 text-sm cursor-pointer">قبول العرض والدفع</button>
+
+                                @if ($proposal->status->value === 'pending')
+                                    <x-confirm-modal
+                                        triggerLabel="رفض"
+                                        triggerClass="shg-btn-ghost rounded-xl px-4 py-2 text-sm text-rose-300"
+                                        title="رفض العرض"
+                                        message="هل تريد رفض هذا العرض؟ يمكنك التراجع وقبوله لاحقًا ما دام المشروع مفتوحًا."
+                                    >
+                                        <x-slot:action>
+                                            <form method="POST" action="{{ route('client.proposals.reject', $proposal) }}">
+                                                @csrf
+                                                <button type="submit" class="rounded-xl bg-rose-500 px-4 py-2 text-sm font-semibold text-white cursor-pointer">تأكيد الرفض</button>
+                                            </form>
+                                        </x-slot:action>
+                                    </x-confirm-modal>
+                                @endif
+
+                                <div x-show="payOpen" x-cloak @keydown.escape.window="payOpen = false" class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+                                    <div @click.outside="payOpen = false" class="shg-card w-full max-w-lg p-6 space-y-5">
+                                        <h3 class="text-xl font-bold">تأكيد قبول العرض والدفع في الضمان</h3>
+                                        <p class="text-sm text-[var(--shg-muted)] leading-relaxed">
+                                            سيُحتجز مبلغ <strong class="text-[var(--shg-text)]">{{ $proposal->formattedAmount() }}</strong> لدى منصة {{ config('shagalni.name') }} ولن يُحرَّر للمستقل إلا بعد تأكيدك استلام العمل. لا نجمع بيانات بطاقتك أبدًا.
+                                        </p>
+
+                                        <form method="POST" action="{{ route('client.proposals.pay', $proposal) }}" class="space-y-4">
+                                            @csrf
+                                            <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
+
+                                            <div class="space-y-2.5 text-sm">
+                                                <label class="flex items-start gap-3 rounded-xl border border-[var(--shg-border)] bg-[var(--shg-bg)] p-3.5 cursor-pointer" :class="gateway === 'paymob' ? 'border-emerald-500' : ''">
+                                                    <input type="radio" name="gateway" value="paymob" x-model="gateway" class="mt-1 accent-emerald-500">
+                                                    <div>
+                                                        <span class="font-bold block">Paymob — بطاقات Visa / Mastercard / Meeza</span>
+                                                        <span class="text-xs text-[var(--shg-muted)]">يُحصَّل محليًا بما يعادل <strong class="text-emerald-300">{{ $egpFormatted }}</strong> (سعر الصرف: {{ number_format($egpRatePiasters / 100, 2) }} ج.م / $)</span>
+                                                    </div>
+                                                </label>
+
+                                                <label class="flex items-start gap-3 rounded-xl border border-[var(--shg-border)] bg-[var(--shg-bg)] p-3.5 cursor-pointer" :class="gateway === 'paypal' ? 'border-emerald-500' : ''">
+                                                    <input type="radio" name="gateway" value="paypal" x-model="gateway" class="mt-1 accent-emerald-500">
+                                                    <div>
+                                                        <span class="font-bold block">PayPal — دفع دولي</span>
+                                                        <span class="text-xs text-[var(--shg-muted)]">يُحصَّل بالدولار الأمريكي مباشرةً: <strong>{{ $proposal->formattedAmount() }}</strong></span>
+                                                    </div>
+                                                </label>
+
+                                                <label class="flex items-start gap-3 rounded-xl border border-[var(--shg-border)] bg-[var(--shg-bg)] p-3.5 {{ $walletAvailableCents < $proposal->amount_cents ? 'opacity-50' : 'cursor-pointer' }}" :class="gateway === 'wallet' ? 'border-emerald-500' : ''">
+                                                    <input type="radio" name="gateway" value="wallet" x-model="gateway" @disabled($walletAvailableCents < $proposal->amount_cents) class="mt-1 accent-emerald-500">
+                                                    <div>
+                                                        <span class="font-bold block">الدفع من رصيد المحفظة</span>
+                                                        <span class="text-xs text-[var(--shg-muted)]">رصيدك المتاح حاليًا: {{ \App\ValueObjects\Money::formatUsdCents($walletAvailableCents) }}</span>
+                                                    </div>
+                                                </label>
+                                            </div>
+
+                                            <div class="flex justify-end gap-2 pt-2">
+                                                <button type="button" @click="payOpen = false" class="shg-btn-ghost rounded-xl px-4 py-2 text-sm cursor-pointer">إغلاق</button>
+                                                <button type="submit" class="shg-btn-primary rounded-xl px-5 py-2 text-sm cursor-pointer">المتابعة للدفع الآمن</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                         @endif
-                        <span class="ms-auto text-xs text-ink-500">{{ $proposal->created_at->diffForHumans() }}</span>
                     </div>
-                </article>
-            @empty
-                <div class="panel mt-4 px-6 py-10 text-center text-sm text-ink-500">لسه ما وصلش أي عرض.</div>
-            @endforelse
-        </section>
-    @endif
-</div>
+                @endforeach
+            @endif
+        </div>
+    </section>
 @endsection

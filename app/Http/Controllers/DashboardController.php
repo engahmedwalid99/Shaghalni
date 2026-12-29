@@ -2,52 +2,93 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Project;
-use App\Models\Proposal;
-use App\Models\User;
+use App\Actions\Wallet\EnsureWalletAction;
+use App\Enums\DealStatus;
+use App\Models\Conversation;
+use App\Models\Deal;
+use App\Models\LedgerEntry;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke(Request $request, EnsureWalletAction $wallets): View|RedirectResponse
     {
         $user = $request->user();
 
-        return match (true) {
-            $user->isAdmin() => $this->admin(),
-            $user->isClient() => $this->client($user),
-            default => $this->freelancer($user),
-        };
-    }
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.overview');
+        }
 
-    private function admin()
-    {
-        $byStatus = Project::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
+        $wallet = $wallets->execute($user);
+        $unreadNotifications = $user->unreadNotifications()->count();
+        $recentLedger = LedgerEntry::query()
+            ->where('user_id', $user->id)
+            ->latest('id')
+            ->limit(6)
+            ->get();
 
-        return view('dashboards.admin', [
-            'byStatus' => $byStatus,
-            'clients' => User::where('role', User::ROLE_CLIENT)->count(),
-            'freelancers' => User::where('role', User::ROLE_FREELANCER)->count(),
-            'latestPending' => Project::with(['client', 'category'])->where('status', Project::PENDING)->latest()->take(5)->get(),
-        ]);
-    }
+        if ($user->isClient()) {
+            $unreadMessages = (int) Conversation::query()
+                ->where('client_id', $user->id)
+                ->sum('client_unread_count');
 
-    private function client(User $user)
-    {
-        return view('dashboards.client', [
-            'byStatus' => $user->projects()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
-            'newProposals' => Proposal::where('status', Proposal::PENDING)
-                ->whereHas('project', fn ($q) => $q->where('client_id', $user->id))->count(),
-            'projects' => $user->projects()->with('category')->withCount('proposals')->latest()->take(5)->get(),
-        ]);
-    }
+            $activeDeals = Deal::query()
+                ->where('client_id', $user->id)
+                ->where('status', DealStatus::Active)
+                ->with(['project:id,title', 'freelancer:id,name', 'conversation:id,deal_id'])
+                ->latest('id')
+                ->limit(5)
+                ->get();
 
-    private function freelancer(User $user)
-    {
+            $recentProjects = $user->projects()
+                ->select(['id', 'title', 'status', 'budget_min_cents', 'budget_max_cents', 'proposals_count', 'created_at'])
+                ->latest('id')
+                ->limit(5)
+                ->get();
+
+            return view('dashboards.client', [
+                'user' => $user,
+                'wallet' => $wallet,
+                'unreadMessages' => $unreadMessages,
+                'unreadNotifications' => $unreadNotifications,
+                'activeDeals' => $activeDeals,
+                'recentProjects' => $recentProjects,
+                'recentLedger' => $recentLedger,
+                'projectsCount' => $user->projects()->count(),
+                'completedDealsCount' => $user->clientDeals()->where('status', DealStatus::Completed)->count(),
+            ]);
+        }
+
+        $unreadMessages = (int) Conversation::query()
+            ->where('freelancer_id', $user->id)
+            ->sum('freelancer_unread_count');
+
+        $activeDeals = Deal::query()
+            ->where('freelancer_id', $user->id)
+            ->where('status', DealStatus::Active)
+            ->with(['project:id,title', 'client:id,name', 'conversation:id,deal_id'])
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
+        $recentProposals = $user->proposals()
+            ->with('project:id,title,status,budget_min_cents,budget_max_cents')
+            ->latest('id')
+            ->limit(5)
+            ->get();
+
         return view('dashboards.freelancer', [
-            'byStatus' => $user->proposals()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
-            'jobs' => $user->assignedProjects()->with('client:id,name')->latest()->take(10)->get(),
-            'suggested' => Project::approved()->with('category')->withCount('proposals')->latest('approved_at')->take(5)->get(),
+            'user' => $user,
+            'wallet' => $wallet,
+            'unreadMessages' => $unreadMessages,
+            'unreadNotifications' => $unreadNotifications,
+            'activeDeals' => $activeDeals,
+            'recentProposals' => $recentProposals,
+            'recentLedger' => $recentLedger,
+            'proposalsCount' => $user->proposals()->count(),
+            'completedDealsCount' => $user->freelancerDeals()->where('status', DealStatus::Completed)->count(),
         ]);
     }
 }

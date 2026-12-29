@@ -1,39 +1,27 @@
 @extends('layouts.app')
-@section('title', 'من نحن')
+
+@section('title', 'من نحن — '.config('shagalni.name'))
 
 @section('content')
-<x-page-header icon="users" title="من نحن" subtitle="{{ config('app.name') }} مكان واحد بيجمع صاحب المشروع بالمستقل المناسب، من غير تعقيد ولا ضجيج." />
+    <section class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8 space-y-8">
+        <div class="space-y-3">
+            <h1 class="text-3xl sm:text-4xl font-bold">عن منصة {{ config('shagalni.name') }}</h1>
+            <p class="text-lg text-[var(--shg-muted)] leading-relaxed">{{ config('shagalni.tagline') }} — بنينا شغلني لتكون بيئة عمل حر عربية حديثة، سريعة، وآمنة ماليًا تركز على جوهر العمل الحقيقي: مشاريع واضحة، وعروض عادلة، وصفقات محمية.</p>
+        </div>
 
-<div class="mx-auto max-w-6xl px-4 py-16">
-    <div class="grid items-start gap-12 lg:grid-cols-2">
-        <div>
-            <h2 class="font-display text-3xl font-bold">فكرتنا</h2>
-            <p class="mt-4 leading-9 text-ink-700">
-                لقينا إن أصحاب المشاريع بيضيّعوا وقت في دوّر على حد يتثق فيه، والمستقلين الشاطرين بيتوهوا وسط مشاريع مش واضحة. فبنينا منصة بسيطة: العميل ينشر، الإدارة تراجع، والمستقل يقدّم عرض واضح بسعر ومدة.
-            </p>
-            <p class="mt-4 leading-9 text-ink-700">
-                المراجعة قبل النشر مش شكليات. بنتأكد إن كل مشروع مفهوم ومحترم، علشان وقت المستقل وفلوس العميل ميضيعوش.
-            </p>
-            <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ route('how-it-works') }}" class="btn btn-primary"><x-icon name="sparkles" class="size-4" /> كيف تعمل المنصة</a>
-                <a href="{{ route('contact') }}" class="btn btn-outline"><x-icon name="mail" class="size-4" /> تواصل معانا</a>
+        <div class="grid gap-4 sm:grid-cols-3">
+            <div class="shg-card p-6 space-y-2">
+                <h2 class="font-bold text-emerald-300">التركيز</h2>
+                <p class="text-sm text-[var(--shg-muted)] leading-relaxed">لا خدمات مبعثرة ولا ضوضاء: كل مشروع يخضع لمراجعة جودة قبل نشره لاستقطاب مستقلين جادين.</p>
+            </div>
+            <div class="shg-card p-6 space-y-2">
+                <h2 class="font-bold text-emerald-300">الضمان المالي</h2>
+                <p class="text-sm text-[var(--shg-muted)] leading-relaxed">سجل مالي Append-Only، وتأكيد دفع خادمي، وقواعد واضحة تحفظ حق الطرفين حتى التسليم النهائي.</p>
+            </div>
+            <div class="shg-card p-6 space-y-2">
+                <h2 class="font-bold text-emerald-300">السرعة والخصوصية</h2>
+                <p class="text-sm text-[var(--shg-muted)] leading-relaxed">هندسة خفيفة وسريعة مع تشفير البيانات الحساسة وعدم تخزين أي بيانات بطاقات بنكية.</p>
             </div>
         </div>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-            @foreach ([
-                ['shield-check', 'مراجعة قبل النشر', 'كل مشروع بيعدّي على الإدارة وبعدها يظهر.'],
-                ['eye', 'وضوح', 'سعر ومدة وخطة تنفيذ في كل عرض.'],
-                ['handshake', 'احترام الطرفين', 'قواعد ثابتة للعميل والمستقل.'],
-                ['zap', 'بساطة', 'من النشر للتنفيذ بدون خطوات زيادة.'],
-            ] as [$icon, $title, $text])
-                <div class="panel card-hover p-5">
-                    <span class="flex size-11 items-center justify-center rounded-xl bg-lapis-600 text-white"><x-icon :name="$icon" class="size-5" /></span>
-                    <h3 class="mt-4 font-bold">{{ $title }}</h3>
-                    <p class="mt-1.5 text-sm leading-7 text-ink-500">{{ $text }}</p>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</div>
+    </section>
 @endsection

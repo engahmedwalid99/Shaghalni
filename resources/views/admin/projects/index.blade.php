@@ -1,40 +1,34 @@
 @extends('layouts.app')
-@section('title', 'مراجعة المشاريع')
+
+@section('title', 'مراجعة المشاريع — لوحة الإدارة')
 
 @section('content')
-<div class="mx-auto max-w-6xl px-4 pt-10">
-    <h1 class="font-display text-3xl font-bold">مراجعة المشاريع</h1>
+    <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+        <h1 class="text-2xl font-bold">مراجعة المشاريع</h1>
+        @include('admin._nav')
 
-    <nav class="mt-6 flex flex-wrap gap-2" aria-label="فلتر الحالة">
-        @foreach (['pending' => 'بانتظار المراجعة', 'approved' => 'منشورة', 'rejected' => 'مرفوضة', 'in_progress' => 'قيد التنفيذ', 'completed' => 'مكتملة', 'all' => 'الكل'] as $key => $label)
-            <a href="{{ route('admin.projects.index', ['status' => $key]) }}"
-               class="rounded-md border px-3 py-1.5 text-sm font-semibold {{ $status === $key ? 'border-lapis-600 bg-lapis-600 text-white' : 'border-ink-200 bg-white text-ink-700 hover:border-lapis-500' }}">{{ $label }}</a>
-        @endforeach
-    </nav>
-
-    @if ($projects->isEmpty())
-        <div class="panel mt-6 px-6 py-14 text-center text-sm text-ink-500">مفيش مشاريع في الحالة دي.</div>
-    @else
-        <div class="panel mt-6 overflow-x-auto">
-            <table class="w-full min-w-[44rem]">
-                <thead class="border-b border-ink-200 bg-ink-50">
-                    <tr><th class="th">المشروع</th><th class="th">العميل</th><th class="th">الميزانية</th><th class="th">الحالة</th><th class="th">تاريخ الإرسال</th><th class="th"></th></tr>
-                </thead>
-                <tbody class="divide-y divide-ink-100">
-                    @foreach ($projects as $project)
-                        <tr>
-                            <td class="td"><a href="{{ route('admin.projects.show', $project) }}" class="font-semibold hover:text-lapis-700">{{ $project->title }}</a><p class="text-xs text-ink-500">{{ $project->category->name }}</p></td>
-                            <td class="td">{{ $project->client->name }}</td>
-                            <td class="td whitespace-nowrap">${{ number_format($project->budget_min) }}–{{ number_format($project->budget_max) }}</td>
-                            <td class="td"><x-status-badge :status="$project->status" /></td>
-                            <td class="td whitespace-nowrap text-ink-500">{{ $project->created_at->diffForHumans() }}</td>
-                            <td class="td text-end"><a href="{{ route('admin.projects.show', $project) }}" class="btn btn-outline btn-sm">فتح</a></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div class="flex flex-wrap gap-2 text-xs">
+            @foreach (['pending_review' => 'قيد المراجعة', 'open' => 'مفتوح', 'rejected' => 'مرفوض', 'all' => 'الكل'] as $key => $label)
+                <a href="{{ route('admin.projects.index', ['status' => $key]) }}" class="rounded-full px-3.5 py-1.5 border {{ $status === $key ? 'border-emerald-500 bg-emerald-500/15 text-emerald-200' : 'border-[var(--shg-border)] text-[var(--shg-muted)]' }}">{{ $label }}</a>
+            @endforeach
         </div>
-        <div class="mt-6">{{ $projects->links() }}</div>
-    @endif
-</div>
+
+        <div class="space-y-3">
+            @forelse ($projects as $project)
+                <div class="shg-card p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="space-y-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="{{ route('admin.projects.show', $project) }}" class="font-bold hover:text-emerald-300 wrap-anywhere">{{ $project->title }}</a>
+                            <x-status-badge :tone="$project->status->tone()" :label="$project->status->label()" />
+                        </div>
+                        <p class="text-xs text-[var(--shg-muted)]">العميل: {{ $project->client->name }} ({{ $project->client->email }}) · {{ $project->formattedBudgetRange() }}</p>
+                    </div>
+                    <a href="{{ route('admin.projects.show', $project) }}" class="shg-btn-ghost rounded-xl px-4 py-2 text-xs shrink-0">فحص واتخاذ قرار</a>
+                </div>
+            @empty
+                <x-empty-state title="لا توجد مشاريع في هذه القائمة" />
+            @endforelse
+        </div>
+        {{ $projects->links() }}
+    </section>
 @endsection

@@ -2,41 +2,53 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Builder;
+use App\Enums\ExperienceLevel;
+use App\Enums\ProjectStatus;
+use App\ValueObjects\Money;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['category_id', 'title', 'description', 'budget_min', 'budget_max', 'deadline'])]
 class Project extends Model
 {
-    public const PENDING = 'pending';         // بانتظار موافقة الأدمن
-    public const APPROVED = 'approved';       // منشور ومفتوح للعروض
-    public const REJECTED = 'rejected';       // مرفوض من الأدمن
-    public const IN_PROGRESS = 'in_progress'; // تم قبول عرض وبدأ التنفيذ
-    public const COMPLETED = 'completed';
+    use HasFactory;
+
+    protected $fillable = [
+        'client_id',
+        'title',
+        'slug',
+        'description',
+        'budget_min_cents',
+        'budget_max_cents',
+        'duration_days',
+        'deadline_at',
+        'experience_level',
+        'status',
+        'rejection_reason',
+        'reviewed_by',
+        'reviewed_at',
+        'accepted_proposal_id',
+        'proposals_count',
+        'published_at',
+    ];
 
     protected function casts(): array
     {
         return [
-            'deadline' => 'date',
-            'approved_at' => 'datetime',
-            'completed_at' => 'datetime',
-            'budget_min' => 'decimal:2',
-            'budget_max' => 'decimal:2',
+            'budget_min_cents' => 'integer',
+            'budget_max_cents' => 'integer',
+            'duration_days' => 'integer',
+            'deadline_at' => 'date',
+            'experience_level' => ExperienceLevel::class,
+            'status' => ProjectStatus::class,
+            'reviewed_at' => 'datetime',
+            'accepted_proposal_id' => 'integer',
+            'proposals_count' => 'integer',
+            'published_at' => 'datetime',
         ];
-    }
-
-    public function scopeApproved(Builder $query): Builder
-    {
-        return $query->where('status', self::APPROVED);
-    }
-
-    /** العميل يقدر يعدّل المشروع قبل النشر أو بعد الرفض فقط */
-    public function isEditable(): bool
-    {
-        return in_array($this->status, [self::PENDING, self::REJECTED], true);
     }
 
     public function client(): BelongsTo
@@ -44,18 +56,44 @@ class Project extends Model
         return $this->belongsTo(User::class, 'client_id');
     }
 
-    public function freelancer(): BelongsTo
+    public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'freelancer_id');
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
-    public function category(): BelongsTo
+    public function skills(): BelongsToMany
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsToMany(Skill::class);
     }
 
     public function proposals(): HasMany
     {
         return $this->hasMany(Proposal::class);
+    }
+
+    public function acceptedProposal(): BelongsTo
+    {
+        return $this->belongsTo(Proposal::class, 'accepted_proposal_id');
+    }
+
+    public function deal(): HasOne
+    {
+        return $this->hasOne(Deal::class);
+    }
+
+    public function formattedBudgetRange(): string
+    {
+        return Money::formatUsdCents($this->budget_min_cents).' – '.Money::formatUsdCents($this->budget_max_cents);
+    }
+
+    public function canAcceptProposals(): bool
+    {
+        return $this->status === ProjectStatus::Open && $this->accepted_proposal_id === null;
+    }
+
+    public function canBeEditedByClient(): bool
+    {
+        return $this->accepted_proposal_id === null
+            && in_array($this->status, [ProjectStatus::PendingReview, ProjectStatus::Open, ProjectStatus::Rejected, ProjectStatus::Cancelled], true);
     }
 }

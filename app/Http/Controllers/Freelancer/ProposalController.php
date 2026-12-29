@@ -2,46 +2,54 @@
 
 namespace App\Http\Controllers\Freelancer;
 
+use App\Actions\Proposals\SubmitProposalAction;
+use App\Actions\Proposals\UpdateProposalAction;
+use App\Enums\ProposalStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProposalRequest;
 use App\Models\Project;
 use App\Models\Proposal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 class ProposalController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
+        $status = trim((string) $request->query('status', ''));
+
         $proposals = $request->user()->proposals()
-            ->with('project.category')
-            ->latest()->paginate(10);
+            ->with([
+                'project:id,client_id,title,slug,status,budget_min_cents,budget_max_cents',
+                'project.client:id,name,is_verified',
+                'deal.conversation:id,deal_id',
+            ])
+            ->when($status !== '' && ProposalStatus::tryFrom($status) !== null, fn ($q) => $q->where('status', $status))
+            ->latest('id')
+            ->cursorPaginate(15)
+            ->withQueryString();
 
-        return view('freelancer.proposals.index', compact('proposals'));
+        return view('freelancer.proposals.index', compact('proposals', 'status'));
     }
 
-    public function store(ProposalRequest $request, Project $project): RedirectResponse
+    public function store(ProposalRequest $request, Project $project, SubmitProposalAction $action): RedirectResponse
     {
-        abort_unless($project->status === Project::APPROVED, 403, 'المشروع ده مش متاح لاستقبال عروض.');
+        Gate::authorize('create', [Proposal::class, $project]);
 
-        $user = $request->user();
+        $action->execute($project, $request->user(), $request->validated());
 
-        if ($project->proposals()->where('freelancer_id', $user->id)->exists()) {
-            return back()->with('error', 'إنت قدمت عرض على المشروع ده قبل كده.');
-        }
-
-        $project->proposals()->create($request->validated() + ['freelancer_id' => $user->id]);
-
-        return back()->with('success', 'اتبعت عرضك لصاحب المشروع.');
+        return redirect()->route('projects.show', $project)
+            ->with('status', 'تم إرسال عرضك بنجاح! يمكنك تعديله خلال 15 دقيقة ما لم يرد العميل.');
     }
 
-    public function destroy(Proposal $proposal): RedirectResponse
+    public function update(ProposalRequest $request, Proposal $proposal, UpdateProposalAction $action): RedirectResponse
     {
-        abort_unless($proposal->freelancer_id === auth()->id(), 403);
-        abort_unless($proposal->status === Proposal::PENDING, 403);
+        Gate::authorize('update', $proposal);
 
-        $proposal->delete();
+        $action->execute($proposal, $request->user(), $request->validated());
 
-        return back()->with('success', 'اتسحب العرض.');
+        return back()->with('status', 'تم تعديل عرضك بنجاح.');
     }
 }

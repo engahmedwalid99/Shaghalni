@@ -1,41 +1,47 @@
 @extends('layouts.app')
-@section('title', 'مشاريعي')
+
+@section('title', 'مشاريعي — '.config('shagalni.name'))
 
 @section('content')
-<div class="mx-auto max-w-6xl px-4 pt-10">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="font-display text-3xl font-bold">مشاريعي</h1>
-        <a href="{{ route('client.projects.create') }}" class="btn btn-primary">إضافة مشروع</a>
-    </div>
+    <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h1 class="text-2xl font-bold">مشاريعي</h1>
+            <a href="{{ route('client.projects.create') }}" class="shg-btn-primary rounded-xl px-5 py-2.5 text-sm">انشر مشروعًا جديدًا</a>
+        </div>
 
-    @if ($projects->isEmpty())
-        <div class="panel mt-6 px-6 py-14 text-center">
-            <p class="font-semibold">لسه ما نشرتش أي مشروع.</p>
-            <a href="{{ route('client.projects.create') }}" class="btn btn-primary mt-4">انشر أول مشروع</a>
+        <div class="flex flex-wrap gap-2 text-xs">
+            <a href="{{ route('client.projects.index') }}" class="rounded-full px-3.5 py-1.5 border {{ $status === '' ? 'border-emerald-500 bg-emerald-500/15 text-emerald-200' : 'border-[var(--shg-border)] text-[var(--shg-muted)]' }}">الكل</a>
+            @foreach (\App\Enums\ProjectStatus::cases() as $s)
+                <a href="{{ route('client.projects.index', ['status' => $s->value]) }}" class="rounded-full px-3.5 py-1.5 border {{ $status === $s->value ? 'border-emerald-500 bg-emerald-500/15 text-emerald-200' : 'border-[var(--shg-border)] text-[var(--shg-muted)]' }}">{{ $s->label() }}</a>
+            @endforeach
         </div>
-    @else
-        <div class="panel mt-6 overflow-x-auto">
-            <table class="w-full min-w-[40rem]">
-                <thead class="border-b border-ink-200 bg-ink-50">
-                    <tr><th class="th">المشروع</th><th class="th">الحالة</th><th class="th">العروض</th><th class="th">الميزانية</th><th class="th"></th></tr>
-                </thead>
-                <tbody class="divide-y divide-ink-100">
-                    @foreach ($projects as $project)
-                        <tr>
-                            <td class="td">
-                                <a href="{{ route('client.projects.show', $project) }}" class="font-semibold hover:text-lapis-700">{{ $project->title }}</a>
-                                <p class="text-xs text-ink-500">{{ $project->category->name }}</p>
-                            </td>
-                            <td class="td"><x-status-badge :status="$project->status" /></td>
-                            <td class="td">{{ $project->proposals_count }}</td>
-                            <td class="td whitespace-nowrap">${{ number_format($project->budget_min) }}–{{ number_format($project->budget_max) }}</td>
-                            <td class="td text-end"><a href="{{ route('client.projects.show', $project) }}" class="btn btn-outline btn-sm">فتح</a></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        <div class="mt-6">{{ $projects->links() }}</div>
-    @endif
-</div>
+
+        @if ($projects->isEmpty())
+            <x-empty-state title="لا توجد مشاريع في هذا التصنيف" description="انشر مشروعك الأول مجانًا واستقبل عروض المستقلين." :actionUrl="route('client.projects.create')" actionLabel="انشر مشروعك" />
+        @else
+            <div class="space-y-3">
+                @foreach ($projects as $project)
+                    <div class="shg-card p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="space-y-1.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <a href="{{ route('client.projects.show', $project) }}" class="font-bold text-base hover:text-emerald-300 wrap-anywhere">{{ $project->title }}</a>
+                                <x-status-badge :tone="$project->status->tone()" :label="$project->status->label()" />
+                            </div>
+                            <p class="text-xs text-[var(--shg-muted)]">{{ $project->formattedBudgetRange() }} · {{ $project->proposals_count }} عرض · {{ $project->created_at->diffForHumans() }}</p>
+                            @if ($project->status->value === 'rejected' && $project->rejection_reason)
+                                <p class="text-xs text-rose-300 wrap-anywhere">سبب الرفض: {{ $project->rejection_reason }}</p>
+                            @endif
+                        </div>
+                        <div class="flex flex-wrap gap-2 shrink-0">
+                            <a href="{{ route('client.projects.show', $project) }}" class="shg-btn-ghost rounded-xl px-4 py-2 text-xs">إدارة المشروع</a>
+                            @if ($project->deal?->conversation)
+                                <a href="{{ route('messages.show', $project->deal->conversation) }}" class="shg-btn-primary rounded-xl px-4 py-2 text-xs">محادثة الصفقة</a>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            <div class="mt-6">{{ $projects->links() }}</div>
+        @endif
+    </section>
 @endsection

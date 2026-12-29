@@ -1,15 +1,19 @@
 @extends('layouts.app')
-@section('title', 'تعديل المشروع')
+
+@section('title', 'تعديل المشروع — '.config('shagalni.name'))
 
 @section('content')
-<div class="mx-auto max-w-3xl px-4 pt-10">
-    <h1 class="font-display text-3xl font-bold">تعديل المشروع</h1>
-    @if ($project->status === 'rejected')
-        <div class="mt-4 rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            <p class="font-bold">سبب الرفض</p>
-            <p class="mt-1">{{ $project->rejection_reason }}</p>
-        </div>
-    @endif
-    <div class="mt-6">@include('client.projects._form')</div>
-</div>
+    <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+        <h1 class="text-2xl font-bold">تعديل المشروع</h1>
+
+        <form method="POST" action="{{ route('client.projects.update', $project) }}" class="shg-card p-6 sm:p-8 space-y-6">
+            @csrf
+            @method('PUT')
+            @include('client.projects._form', ['project' => $project])
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-[var(--shg-border)]">
+                <a href="{{ route('client.projects.show', $project) }}" class="shg-btn-ghost rounded-xl px-5 py-2.5 text-sm">إلغاء</a>
+                <button type="submit" class="shg-btn-primary rounded-xl px-6 py-2.5 text-sm cursor-pointer">حفظ التعديلات</button>
+            </div>
+        </form>
+    </section>
 @endsection
